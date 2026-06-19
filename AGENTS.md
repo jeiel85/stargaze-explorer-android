@@ -16,7 +16,7 @@ Build/Test Commands: .\gradlew.bat compileDebugKotlin, .\gradlew.bat bundleRelea
 Release Trigger: Local manual release build & tag push
 Expected Assets: AAB
 Desktop Export: AAB, Play Store release notes TXT
-Application ID: com.aistudio.starguide.qkvmsh
+Application ID: io.stargaze.explorer
 ```
 
 ---

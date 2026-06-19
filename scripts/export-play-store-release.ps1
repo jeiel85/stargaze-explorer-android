@@ -95,8 +95,41 @@ if (-not (Test-Path -LiteralPath $notesPath -PathType Leaf)) {
     throw "Play Store release notes not found: $notesPath"
 }
 
-$targetAab = Join-Path $desktop "StargazeExplorer-v$resolvedVersion-vc$resolvedCode.aab"
-$targetNotes = Join-Path $desktop "StargazeExplorer-v$resolvedVersion-vc$resolvedCode-release-notes.txt"
+# Play Console hard limit: 500 Unicode chars per locale block (excluding tags).
+# Over-limit text is silently truncated by Play Console — abort export instead
+# of letting a bad file reach the desktop.
+$notesContent = Get-Content -LiteralPath $notesPath -Raw -Encoding UTF8
+$localePattern = '<(ko-KR|en-US|ja-JP|zh-CN|zh-TW)>([\s\S]*?)</\1>'
+$matched = $false
+$violations = @()
+Write-Host "Release notes validation (v$resolvedVersion):"
+foreach ($match in [regex]::Matches($notesContent, $localePattern)) {
+    $matched = $true
+    $locale = $match.Groups[1].Value
+    $body = $match.Groups[2].Value.Trim()
+    $len = $body.Length
+    $status = if ($len -gt 500) { 'OVER' } else { 'OK' }
+    Write-Host ("  {0,-7}  {1,4} / 500  {2}" -f $locale, $len, $status)
+    if ($len -gt 500) {
+        $violations += "$locale ($len chars, $($len - 500) over)"
+    }
+}
+if (-not $matched) {
+    throw "Release notes file contained no <ko-KR>...</ko-KR>-style locale tags: $notesPath"
+}
+if ($violations.Count -gt 0) {
+    throw "Play Console release notes exceed the 500-character limit per locale: " +
+        ($violations -join ', ') +
+        ". Trim before exporting."
+}
+
+# Per ~/.claude/build-artifacts.md, drop artifacts into Desktop\Build\ — not the
+# desktop root — so multiple projects can co-exist there.
+$buildDir = Join-Path $desktop 'Build'
+New-Item -ItemType Directory -Force -Path $buildDir | Out-Null
+
+$targetAab = Join-Path $buildDir "StargazeExplorer-v$resolvedVersion-vc$resolvedCode.aab"
+$targetNotes = Join-Path $buildDir "StargazeExplorer-v$resolvedVersion-vc$resolvedCode-release-notes.txt"
 
 Copy-Item -LiteralPath $sourceAab -Destination $targetAab -Force
 Copy-Item -LiteralPath $notesPath -Destination $targetNotes -Force
@@ -104,6 +137,6 @@ Copy-Item -LiteralPath $notesPath -Destination $targetNotes -Force
 $result = Get-Item $targetAab, $targetNotes | Select-Object Name, Length, LastWriteTime
 $result | Format-Table -AutoSize
 
-Write-Host "Exported Play Store files successfully to Desktop:" -ForegroundColor Green
+Write-Host "Exported Play Store files successfully to Desktop\Build:" -ForegroundColor Green
 Write-Host "- AAB:   $targetAab" -ForegroundColor Cyan
 Write-Host "- Notes: $targetNotes" -ForegroundColor Cyan

@@ -1,0 +1,16 @@
+<ko-KR>
+• 위치 자동 인식: 첫 실행 때 권한을 받아 실제 행정구역으로 표시합니다. (기존: 종로구 좌표 고정)
+• 앱을 다시 열 때마다 GPS로 위치를 갱신해 날씨·관측 팁이 최신화됩니다.
+• 관측 일기의 '관측 명소' 입력 칸이 현재 위치로 자동 채워집니다.
+• Gemini 관측 조언이 항상 서울 기준이 아닌, 사용자의 실제 위치 기준으로 분석됩니다.
+• 추천 관측 명소 카탈로그를 앱 업데이트로 추가·수정할 수 있도록 내부 구조를 개선했습니다. 사용자가 단 평점·리뷰는 보존됩니다.
+• 이전 빌드의 시드된 가짜 리뷰·커뮤니티 게시글을 정리하고, 평균 평점은 실제 리뷰만으로 재계산합니다.
+</ko-KR>
+<en-US>
+• Auto location: shows your real district on first launch. (Was hardcoded to Seoul Jongno-gu.)
+• Location refreshes whenever the app returns to foreground, keeping weather and tips current.
+• Journal "Spot" field prefills with your current location.
+• Gemini tips analyze your real location instead of defaulting to Seoul.
+• Spot catalog is upserted on app updates; your ratings and reviews are preserved.
+• Cleaned up legacy mock reviews and posts; ratings are recomputed from real data.
+</en-US>
