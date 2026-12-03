@@ -1,6 +1,8 @@
 package io.stargaze.explorer.data.remote
 
+import android.util.Log
 import com.squareup.moshi.Json
+import kotlinx.coroutines.CancellationException
 import com.squareup.moshi.JsonClass
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
@@ -179,6 +181,8 @@ object AstronomicalEventManager {
  */
 object GeminiApiClient {
 
+    private const val TAG = "GeminiApiClient"
+
     private const val BASE_URL = "https://generativelanguage.googleapis.com/"
 
     private val okHttpClient = OkHttpClient.Builder()
@@ -195,17 +199,17 @@ object GeminiApiClient {
             .create(GeminiService::class.java)
     }
 
+    /**
+     * @param temperature current temperature in °C, or null when weather could not be fetched
+     * @param cloudCover current cloud cover in %, or null when weather could not be fetched
+     */
     suspend fun queryGeminiRecommendation(
         locationName: String,
-        temperature: Double,
-        cloudCover: Double
+        temperature: Double?,
+        cloudCover: Double?
     ): String {
         // Read key from BuildConfig
-        val apiKey = try {
-            io.stargaze.explorer.BuildConfig.GEMINI_API_KEY
-        } catch (e: Exception) {
-            ""
-        }
+        val apiKey = io.stargaze.explorer.BuildConfig.GEMINI_API_KEY
 
         val isValidKey = apiKey.isNotEmpty() &&
                 !apiKey.equals("MY_GEMINI_API_KEY", ignoreCase = true) &&
@@ -214,8 +218,13 @@ object GeminiApiClient {
 
         if (isValidKey) {
             try {
+                val weatherDescription = if (temperature != null && cloudCover != null) {
+                    "기상 정보(기온: ${temperature}°C, 구름 양: ${cloudCover}%)"
+                } else {
+                    "기상 정보(현재 기상 정보를 불러오지 못함 — 기온·구름 양을 추측하지 말 것)"
+                }
                 val prompt = """
-                    너는 별 관측 천문 전문가다. 현재 위치인 '$locationName'의 기상 정보(기온: ${temperature}°C, 구름 양: ${cloudCover}%)에 맞춰, 바로 그 위치에서 현재 계절에 관측 가능한 최고의 별자리와 천문 관측 가이드를 아주 감성적이고 시적이며 직관적인 한국어 레이아웃으로 3-4문장짜리 조언으로 제공해줘. 그리고 만약 기온이 낮으면 방한 대책을, 구름이 많으면 가상 AR 지도를 이용하라는 등의 실질적인 꿀팁도 포함해줘.
+                    너는 별 관측 천문 전문가다. 현재 위치인 '$locationName'의 ${weatherDescription}에 맞춰, 바로 그 위치에서 현재 계절에 관측 가능한 최고의 별자리와 천문 관측 가이드를 아주 감성적이고 시적이며 직관적인 한국어 레이아웃으로 3-4문장짜리 조언으로 제공해줘. 그리고 만약 기온이 낮으면 방한 대책을, 구름이 많으면 가상 AR 지도를 이용하라는 등의 실질적인 꿀팁도 포함해줘.
                 """.trimIndent()
 
                 val request = GeminiRequest(
@@ -231,18 +240,28 @@ object GeminiApiClient {
                 if (!text.isNullOrEmpty()) {
                     return text.trim()
                 }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
-                e.printStackTrace()
-                // API call failed, fall back silently to the offline expert recommendation system below
+                // API call failed: fall back to the offline expert recommendation below.
+                Log.w(TAG, "Gemini request failed, using offline recommendation", e)
             }
         }
 
         // Intentionally simulate a brief thinking effect (200ms) to maintain realistic AI depth feel
         kotlinx.coroutines.delay(200)
 
-        val calendar = java.util.Calendar.getInstance()
-        val month = calendar.get(java.util.Calendar.MONTH) + 1 // 1-12
+        val month = java.util.Calendar.getInstance().get(java.util.Calendar.MONTH) + 1 // 1-12
+        return buildOfflineRecommendation(locationName, temperature, cloudCover, month)
+    }
 
+    /** Pure offline recommendation text. [month] is 1-12. Null weather values mean "unknown". */
+    internal fun buildOfflineRecommendation(
+        locationName: String,
+        temperature: Double?,
+        cloudCover: Double?,
+        month: Int
+    ): String {
         val season = when (month) {
             in 3..5 -> "봄"
             in 6..8 -> "여름"
@@ -252,6 +271,7 @@ object GeminiApiClient {
 
         // 1. Calculate precise Stargazing Recommendation Index
         val score = when {
+            cloudCover == null -> "알 수 없음 (기상 정보를 불러오지 못했어요. 하늘을 직접 확인해 주세요)"
             cloudCover < 10 -> "S+ (최상의 밤하늘! 은하수 관측 확률 95% 이상)"
             cloudCover < 20 -> "S (매우 훌륭함! 미세 별자리까지 육안 식별 장려)"
             cloudCover < 40 -> "A (양호함! 가벼운 상층운 외 성단 관찰 양호)"
@@ -278,6 +298,7 @@ object GeminiApiClient {
 
         // 3. Customize dynamic warning tips based on local temperature
         val temperatureTip = when {
+            temperature == null -> "🌡️ 기상 정보를 불러오지 못해 기온을 알 수 없습니다. 밤에는 기온이 크게 떨어질 수 있으니 겉옷을 넉넉히 챙겨 주세요."
             temperature < 0 -> "🌡️ 현재 기온 영하(${temperature}°C)로 극강의 추위입니다! 장시간 연동 대기 시 귀도리와 롱패딩, 손가락 핫팩이 필수이며, 보온병에 달콤하고 따뜻한 유자차를 꼭 포장해 가세요."
             temperature < 8 -> "🌡️ 현재 기온은 약 ${temperature}°C로 매서운 밤바람이 붑니다. 가벼운 담요나 방풍 파카를 지참하시어 밤샘 탐방 도중 일어날 체온 급하강에 철저히 대비하시길 바랍니다."
             temperature < 15 -> "🌡️ 약 ${temperature}°C의 선선하고 조금 건조한 날씨입니다. 하늘 탐험 시 가만히 고정된 자세로 대기하므로 후드 집업이나 패딩 양털 코트를 가볍게 덧입어 온기를 쾌적하게 유지해 주세요."

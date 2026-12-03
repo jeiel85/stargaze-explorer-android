@@ -264,10 +264,11 @@ fun ProfileScreen(
                         Spacer(modifier = Modifier.height(20.dp))
                         Button(
                             onClick = {
-                                val cloudCover = weatherData?.cloudCover ?: 15.0
-                                val clouds = cloudCover.toInt()
-                                val suitability = if (clouds < 30) "최상! ✨" else "보통 ⭐️"
-                                val bodyTxt = "[$currentPlaceName] 구름량 현재 $clouds%로 관측 적합도 $suitability 빨리 나가 별자리를 점검해보세요!"
+                                // Do not invent a cloud cover when the weather request failed.
+                                val bodyTxt = weatherData?.cloudCover?.toInt()?.let { clouds ->
+                                    val suitability = if (clouds < 30) "최상! ✨" else "보통 ⭐️"
+                                    "[$currentPlaceName] 구름량 현재 $clouds%로 관측 적합도 $suitability 빨리 나가 별자리를 점검해보세요!"
+                                } ?: "[$currentPlaceName] 기상 정보를 불러오지 못해 구름량을 알 수 없습니다. 하늘 상태를 직접 확인해 보세요!"
                                 
                                 viewModel.testStargazingAlert(
                                     title = "🌌 Stargazer 실시간 관측 적합 알림!",
