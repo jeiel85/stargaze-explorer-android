@@ -21,6 +21,9 @@ interface ObservationLogDao {
     @Query("SELECT * FROM observation_logs WHERE isSynced = 0")
     suspend fun getUnsyncedLogs(): List<ObservationLog>
 
+    @Query("SELECT COUNT(*) FROM observation_logs WHERE isSynced = 0")
+    suspend fun countUnsyncedLogs(): Int
+
     @Query("UPDATE observation_logs SET isSynced = 1 WHERE id IN (:ids)")
     suspend fun markLogsSynced(ids: List<Int>)
 }

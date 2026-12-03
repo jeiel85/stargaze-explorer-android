@@ -7,14 +7,17 @@ import android.content.pm.PackageManager
 import android.location.Geocoder
 import android.location.Location
 import android.os.Build
+import android.util.Log
 import androidx.core.content.ContextCompat
 import com.google.android.gms.location.CurrentLocationRequest
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.util.Locale
 import kotlin.coroutines.resume
 
@@ -25,6 +28,9 @@ data class ResolvedLocation(
 )
 
 object LocationProvider {
+
+    private const val TAG = "LocationProvider"
+    private const val GEOCODE_TIMEOUT_MS = 10_000L
 
     fun hasLocationPermission(context: Context): Boolean {
         val fine = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
@@ -49,11 +55,17 @@ object LocationProvider {
                 .setMaxUpdateAgeMillis(60_000L)
                 .build()
             client.getCurrentLocation(request, null).await()
-        } catch (_: Throwable) {
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "getCurrentLocation failed, falling back to lastLocation", e)
             null
         } ?: try {
             client.lastLocation.await()
-        } catch (_: Throwable) {
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "lastLocation failed", e)
             null
         }
 
@@ -71,9 +83,22 @@ object LocationProvider {
 
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                suspendCancellableCoroutine { cont ->
-                    geocoder.getFromLocation(lat, lng, 1) { addresses ->
-                        cont.resume(addresses.firstOrNull()?.let(::formatAddress))
+                // GeocodeListener.onError has an empty default implementation. With the
+                // single-lambda form a geocoder failure (offline, service error) never resumes
+                // the continuation and the caller hangs forever, leaving isResolvingLocation
+                // stuck at true. Handle onError explicitly and bound the wait with a timeout.
+                withTimeoutOrNull(GEOCODE_TIMEOUT_MS) {
+                    suspendCancellableCoroutine { cont ->
+                        geocoder.getFromLocation(lat, lng, 1, object : Geocoder.GeocodeListener {
+                            override fun onGeocode(addresses: MutableList<android.location.Address>) {
+                                if (cont.isActive) cont.resume(addresses.firstOrNull()?.let(::formatAddress))
+                            }
+
+                            override fun onError(errorMessage: String?) {
+                                Log.w(TAG, "Reverse geocoding failed: $errorMessage")
+                                if (cont.isActive) cont.resume(null)
+                            }
+                        })
                     }
                 }
             } else {
@@ -81,7 +106,10 @@ object LocationProvider {
                 val addresses = geocoder.getFromLocation(lat, lng, 1)
                 addresses?.firstOrNull()?.let(::formatAddress)
             }
-        } catch (_: Throwable) {
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "Reverse geocoding failed", e)
             null
         }
     }

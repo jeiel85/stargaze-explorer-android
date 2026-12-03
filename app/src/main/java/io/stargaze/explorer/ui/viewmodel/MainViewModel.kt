@@ -17,6 +17,8 @@ import io.stargaze.explorer.data.model.PlaceReview
 import io.stargaze.explorer.data.model.StargazingPlace
 import io.stargaze.explorer.data.remote.CurrentWeatherData
 import io.stargaze.explorer.data.repository.StargazingRepository
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -109,21 +111,35 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    // Load active weather data from open weather API!
-    suspend fun loadWeatherAndTips() {
-        isLoadingTip.value = true
+    private var weatherJob: Job? = null
+
+    /**
+     * Load weather and the recommendation tip for the currently selected location.
+     * A newer request cancels the previous one so a slow response for a location the user
+     * already left can no longer overwrite the data of the location now on screen.
+     */
+    private fun loadWeatherAndTips() {
+        weatherJob?.cancel()
         val lat = currentLatitude.value
         val lng = currentLongitude.value
-        val weather = repository.fetchWeather(lat, lng)
-        currentWeatherData.value = weather
-
-        val temp = weather?.temperature ?: 12.0
-        val cloud = weather?.cloudCover ?: 15.0
         val location = currentLocationName.value
-
-        val tip = repository.getGeminiStargazingTip(location, temp, cloud)
-        recommendationTip.value = tip
-        isLoadingTip.value = false
+        // LAZY start so weatherJob is assigned before the body can run and reach `finally`.
+        val job = viewModelScope.launch(start = CoroutineStart.LAZY) {
+            isLoadingTip.value = true
+            try {
+                val weather = repository.fetchWeather(lat, lng)
+                currentWeatherData.value = weather
+                // Pass null through when the weather request failed instead of inventing
+                // 12°C / 15% cloud cover and presenting it as the current conditions.
+                recommendationTip.value = repository.getGeminiStargazingTip(
+                    location, weather?.temperature, weather?.cloudCover
+                )
+            } finally {
+                if (weatherJob === coroutineContext[Job]) isLoadingTip.value = false
+            }
+        }
+        weatherJob = job
+        job.start()
     }
 
     /**
@@ -149,7 +165,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 currentLongitude.value = resolved.longitude
                 currentLocationName.value = resolved.displayName
                 hasResolvedLocation.value = true
-                loadWeatherAndTips()
+                // The user may have pinned a preset spot while the GPS fix was pending.
+                if (selectedLocationIndex.value == 0) loadWeatherAndTips()
             } else if (!hasResolvedLocation.value) {
                 currentLocationName.value = "위치를 가져올 수 없어요"
             }
@@ -163,7 +180,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             0 -> {
                 if (hasResolvedLocation.value) {
                     // Keep the last GPS fix, just refresh the data for it
-                    viewModelScope.launch { loadWeatherAndTips() }
+                    loadWeatherAndTips()
                 } else {
                     currentLocationName.value = "현재 위치 확인 중…"
                 }
@@ -191,9 +208,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 currentLongitude.value = 128.8913
             }
         }
-        viewModelScope.launch {
-            loadWeatherAndTips()
-        }
+        loadWeatherAndTips()
     }
 
     // Community and logs operations
@@ -238,9 +253,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private fun updateUnsyncedCount() {
+        // Read the table directly: allLogs.value lags behind a just-finished insert/delete
+        // (Room re-emits asynchronously), which left the badge one change behind.
         viewModelScope.launch {
-            val logs = allLogs.value
-            unsyncedCount.value = logs.count { !it.isSynced }
+            unsyncedCount.value = repository.countUnsyncedLogs()
         }
     }
 

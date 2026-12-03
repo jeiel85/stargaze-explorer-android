@@ -20,6 +20,12 @@ android {
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
 
+  // debug.keystore is git-ignored (only debug.keystore.base64 is committed), so a fresh
+  // clone or CI runner does not have it. Fall back to AGP's default debug key in that case
+  // instead of failing every build with "Keystore file not found".
+  val sharedDebugKeystore = file("${rootDir}/debug.keystore")
+  val hasSharedDebugKeystore = sharedDebugKeystore.exists()
+
   signingConfigs {
     create("release") {
       val keystorePath = System.getenv("KEYSTORE_PATH")
@@ -28,19 +34,21 @@ android {
         storePassword = System.getenv("STORE_PASSWORD")
         keyAlias = "upload"
         keyPassword = System.getenv("KEY_PASSWORD")
-      } else {
+      } else if (hasSharedDebugKeystore) {
         // Fallback to debug keystore for seamless local builds
-        storeFile = file("${rootDir}/debug.keystore")
+        storeFile = sharedDebugKeystore
         storePassword = "android"
         keyAlias = "androiddebugkey"
         keyPassword = "android"
       }
     }
-    create("debugConfig") {
-      storeFile = file("${rootDir}/debug.keystore")
-      storePassword = "android"
-      keyAlias = "androiddebugkey"
-      keyPassword = "android"
+    if (hasSharedDebugKeystore) {
+      create("debugConfig") {
+        storeFile = sharedDebugKeystore
+        storePassword = "android"
+        keyAlias = "androiddebugkey"
+        keyPassword = "android"
+      }
     }
   }
 
@@ -49,10 +57,11 @@ android {
       isCrunchPngs = false
       isMinifyEnabled = false
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-      signingConfig = signingConfigs.getByName("release")
+      val canUseReleaseConfig = System.getenv("KEYSTORE_PATH") != null || hasSharedDebugKeystore
+      signingConfig = signingConfigs.getByName(if (canUseReleaseConfig) "release" else "debug")
     }
     debug {
-      signingConfig = signingConfigs.getByName("debugConfig")
+      signingConfig = signingConfigs.getByName(if (hasSharedDebugKeystore) "debugConfig" else "debug")
     }
   }
   compileOptions {

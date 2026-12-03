@@ -1,6 +1,7 @@
 package io.stargaze.explorer.data.repository
 
 import android.content.Context
+import android.util.Log
 import io.stargaze.explorer.data.local.CommunityPostDao
 import io.stargaze.explorer.data.local.ObservationLogDao
 import io.stargaze.explorer.data.local.PlaceReviewDao
@@ -13,6 +14,7 @@ import io.stargaze.explorer.data.remote.CurrentWeatherData
 import io.stargaze.explorer.data.remote.GeminiApiClient
 import io.stargaze.explorer.data.remote.WeatherApiClient
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -31,6 +33,10 @@ class StargazingRepository(
 
     suspend fun deleteLog(log: ObservationLog) = withContext(Dispatchers.IO) {
         logDao.deleteLog(log)
+    }
+
+    suspend fun countUnsyncedLogs(): Int = withContext(Dispatchers.IO) {
+        logDao.countUnsyncedLogs()
     }
 
     // Offline database sync simulation!
@@ -126,6 +132,7 @@ class StargazingRepository(
     }
 
     private companion object {
+        const val TAG = "StargazingRepository"
         const val KEY_FAKE_SEED_CLEANED = "fake_seed_cleaned_v1"
         val SEEDED_REVIEW_AUTHORS = listOf("은하수홀릭", "캠핑의달인", "가평길잡이", "포토그래퍼K")
         val SEEDED_POST_AUTHORS = listOf("은하수냥", "별빛소년")
@@ -162,12 +169,16 @@ class StargazingRepository(
         try {
             val response = WeatherApiClient.service.getStargazingWeather(lat, lng)
             response.current
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
+            // Callers treat null as "weather unknown" and must not invent values for it.
+            Log.w(TAG, "Weather request failed", e)
             null
         }
     }
 
-    suspend fun getGeminiStargazingTip(location: String, temp: Double, cloud: Double): String = withContext(Dispatchers.IO) {
+    suspend fun getGeminiStargazingTip(location: String, temp: Double?, cloud: Double?): String = withContext(Dispatchers.IO) {
         GeminiApiClient.queryGeminiRecommendation(location, temp, cloud)
     }
 }
