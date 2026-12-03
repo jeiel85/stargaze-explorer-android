@@ -159,18 +159,24 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
         viewModelScope.launch {
             isResolvingLocation.value = true
-            val resolved = LocationProvider.fetchCurrentLocation(context)
-            if (resolved != null) {
-                currentLatitude.value = resolved.latitude
-                currentLongitude.value = resolved.longitude
-                currentLocationName.value = resolved.displayName
-                hasResolvedLocation.value = true
+            try {
+                val resolved = LocationProvider.fetchCurrentLocation(context)
                 // The user may have pinned a preset spot while the GPS fix was pending.
-                if (selectedLocationIndex.value == 0) loadWeatherAndTips()
-            } else if (!hasResolvedLocation.value) {
-                currentLocationName.value = "위치를 가져올 수 없어요"
+                // Then the late result must not touch the shown location at all, otherwise the
+                // GPS place name would be paired with the preset spot's weather and tip.
+                if (selectedLocationIndex.value != 0) return@launch
+                if (resolved != null) {
+                    currentLatitude.value = resolved.latitude
+                    currentLongitude.value = resolved.longitude
+                    currentLocationName.value = resolved.displayName
+                    hasResolvedLocation.value = true
+                    loadWeatherAndTips()
+                } else if (!hasResolvedLocation.value) {
+                    currentLocationName.value = "위치를 가져올 수 없어요"
+                }
+            } finally {
+                isResolvingLocation.value = false
             }
-            isResolvingLocation.value = false
         }
     }
 
