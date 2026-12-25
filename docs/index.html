@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>별자리 탐험 (Stargaze Explorer) - 실시간 AR 천체 관측 동반자</title>
-  <meta name="description" content="실시간 자이로 센서/카메라 연동 AR 탐험, Gemini 3.5 Flash 기반 지능형 관측 코치, 나만의 관측 도감 및 사진 일기장, 전국의 별빛 모험가들과 실시간 하늘 상태 소통하는 스마트 천체 관측 앱">
+  <title>별자리 탐험 (Stargaze Explorer) - 별자리 도감과 관측 일기</title>
+  <meta name="description" content="손으로 끌어 보는 별자리 그림, Open-Meteo 구름량 기반 관측 안내, 사진 관측 일기와 도감, 유성우 극대 알림을 담은 안드로이드 별자리 앱">
   
   <!-- Open Graph / Facebook -->
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://jeiel85.github.io/stargaze-explorer-android/">
   <meta property="og:title" content="별자리 탐험 (Stargaze Explorer)">
-  <meta property="og:description" content="실시간 AR 천체 지도와 인공지능 기상 분석으로 만나는 내 손안의 우주 정원">
+  <meta property="og:description" content="별자리 그림과 구름량 기반 관측 안내, 사진 관측 일기를 담은 별자리 앱">
   <meta property="og:image" content="https://images.unsplash.com/photo-1506318137071-a8e063b4bec0?w=1200&auto=format&fit=crop&q=80">
 
   <!-- Fonts -->
@@ -292,7 +292,7 @@
       padding: 20px;
     }
 
-    /* Mockup internal components to simulate Premium AR View */
+    /* Mockup of the chart screen */
     .mockup-header {
       display: flex;
       justify-content: space-between;
@@ -604,14 +604,12 @@
   <section class="container hero">
     <div class="hero-content">
       <div class="badge">
-        <span>🌌</span> <span data-i18n="hero-badge">Google AI Studio 공식 템플릿 기반 고도화 완료</span>
+        <span>🌌</span> <span data-i18n="hero-badge">Android · Kotlin · Jetpack Compose</span>
       </div>
       <h1 class="hero-title" data-i18n="hero-title">
         밤하늘을 조준하다,<br>내 손안의 <span>우주 정원</span>
       </h1>
-      <p class="hero-desc" data-i18n="hero-desc">
-        실시간 자이로 센서/CameraX 연동 AR 별자리 지도와 차세대 Gemini 3.5 Flash 날씨 특보 코치, 그리고 Room DB에 쌓여가는 나만의 영롱한 사진 관측 도감을 지금 바로 만나보세요.
-      </p>
+      <p class="hero-desc" data-i18n="hero-desc">손으로 끌어 보는 별자리 그림, Open-Meteo 구름량으로 만드는 오늘 밤 관측 안내, 사진과 함께 남기는 관측 일기와 도감을 담았습니다.</p>
       <div class="cta-group">
         <a href="https://github.com/jeiel85/stargaze-explorer-android" class="btn btn-primary">
           <span>🐙</span> <span data-i18n="cta-git">GitHub 저장소</span>
@@ -623,7 +621,7 @@
       <div class="glow-circle"></div>
       <div class="hero-mockup">
         <div class="mockup-header">
-          <span>Stargaze Explorer AR</span>
+          <span>Stargaze Explorer</span>
           <span>10:36 PM</span>
         </div>
         <div class="mockup-body">
@@ -631,8 +629,8 @@
             <div class="mockup-constellation"></div>
           </div>
           <div class="mockup-ai-card">
-            <div class="mockup-ai-title">✨ Gemini 인공지능 분석 가이드</div>
-            <p style="color: var(--text-secondary); line-height: 1.3;">관측 지수 S+ 최상의 은하수 밤하늘입니다! 거문고자리와 백조자리가 선명하며, 기온이 선선하므로 가벼운 자켓 한 장을 덧입어 탐험해 보세요.</p>
+            <div class="mockup-ai-title">오늘 밤 관측 안내 (규칙 기반)</div>
+            <p style="color: var(--text-secondary); line-height: 1.3;">관측 등급 S+ (구름이 거의 없습니다). 이달 추천 별자리: 거문고자리 · 백조자리. 얇은 겉옷 한 벌이면 충분합니다.</p>
           </div>
         </div>
       </div>
@@ -642,45 +640,45 @@
   <!-- Features Section -->
   <section id="features" class="container features">
     <div class="section-header">
-      <h2 class="section-title"><span data-i18n="features-title">주요 프리미엄 기능</span></h2>
-      <p class="section-desc" data-i18n="features-desc">최첨단 모바일 그래픽스 및 천문 지능이 결합한 완전히 새로운 차원의 별자리 관측 라이프</p>
+      <h2 class="section-title"><span data-i18n="features-title">주요 기능</span></h2>
+      <p class="section-desc" data-i18n="features-desc">별자리 그림, 관측 안내, 기록, 알림</p>
     </div>
     <div class="features-grid">
       
       <div class="feature-card">
         <div class="feature-icon">🧭</div>
-        <h3 class="feature-card-title" data-i18n="f1-title">실시간 천체 AR 탐험 지도</h3>
-        <p class="feature-card-desc" data-i18n="f1-desc">모바일 자이로/나침반 센서와 CameraX 라이브 뷰파인더를 연동하여, 카메라 렌즈가 비추는 밤하늘에 은하 좌표계와 화려한 신화 속 별자리 기하선들을 정교하게 결합 오버레이합니다.</p>
+        <h3 class="feature-card-title" data-i18n="f1-title">별자리 그림 지도</h3>
+        <p class="feature-card-desc" data-i18n="f1-desc">대표 별자리 9개의 약식 그림을 손으로 끌어 살펴보고, 누르면 계절·밝은 별·신화를 볼 수 있습니다. 카메라 화면을 배경으로 깔 수 있지만 기기 방향 센서를 쓰지 않으므로 실제 하늘 위치와 맞춰지지는 않습니다.</p>
       </div>
 
       <div class="feature-card">
         <div class="feature-icon">✨</div>
-        <h3 class="feature-card-title" data-i18n="f2-title">Gemini 3.5 Flash 천문 코치</h3>
-        <p class="feature-card-desc" data-i18n="f2-desc">유효한 API 키가 연동되면 Gemini 3.5 Flash가 실시간 기온/구름/습도를 종합하여 감성적인 최적 관측 조언과 방한 대책을 생성합니다. 키가 없거나 오프라인일 때도 탄력적으로 로컬 가이드로 즉시 폴백합니다.</p>
+        <h3 class="feature-card-title" data-i18n="f2-title">구름량 기반 관측 안내</h3>
+        <p class="feature-card-desc" data-i18n="f2-desc">Open-Meteo의 현재 구름량과 기온으로 관측 등급, 이달의 별자리, 옷차림을 정해진 규칙에 따라 안내합니다. AI 모델은 쓰지 않으며, 날씨를 받지 못하면 '알 수 없음'으로 표시합니다.</p>
       </div>
 
       <div class="feature-card">
         <div class="feature-icon">📓</div>
-        <h3 class="feature-card-title" data-i18n="f3-title">Room 기반 관측 일기장 & 도감</h3>
-        <p class="feature-card-desc" data-i18n="f3-desc">내가 목격한 별자리 관측 로그와 소중한 밤하늘 현장 사진을 로컬 Room DB에 영구 보존합니다. 일기를 남길 때마다 도감 상의 별자리가 금빛 카드로 해제되며 성취감을 선물합니다.</p>
+        <h3 class="feature-card-title" data-i18n="f3-title">관측 일기장 & 도감</h3>
+        <p class="feature-card-desc" data-i18n="f3-desc">별자리, 장소, 하늘 상태, 별점, 메모와 직접 고르거나 찍은 사진을 기기에 저장합니다. 기록은 고치거나 지울 수 있고, 기록한 별자리는 도감에 표시됩니다.</p>
       </div>
 
       <div class="feature-card">
         <div class="feature-icon">👥</div>
-        <h3 class="feature-card-title" data-i18n="f4-title">실시간 관측가 공유 커뮤니티</h3>
-        <p class="feature-card-desc" data-i18n="f4-desc">강릉 안반데기, 가평 화악산, 양평 벗고개 등 대한민국 유명 관측 명소의 실시간 날씨 인덱스와 전국의 모험가들이 업로드한 은하 사진들을 한눈에 공유하고 좋아요와 댓글로 소통합니다.</p>
+        <h3 class="feature-card-title" data-i18n="f4-title">국내 관측 명소</h3>
+        <p class="feature-card-desc" data-i18n="f4-desc">강릉 안반데기, 화악산 쌈지공원, 양평 벗고개, 함백산 만항재의 고도와 광공해 정보를 담았고, 다녀온 뒤 내 별점과 후기를 기기에 남길 수 있습니다. 다른 사용자와 공유하는 기능은 없습니다.</p>
       </div>
 
       <div class="feature-card">
         <div class="feature-icon">🔔</div>
-        <h3 class="feature-card-title" data-i18n="f5-title">대유성우 및 월식 특보 알림</h3>
-        <p class="feature-card-desc" data-i18n="f5-desc">페르세우스 유성우 극대기나 블러드문 개기월식 등 놓쳐선 안 될 메이저 우주 일정들을 사전 터치 한 번으로 알람 예약하고, 피크 타임 기상 상황에 맞춰 지능형 푸시 특보를 수령합니다.</p>
+        <h3 class="feature-card-title" data-i18n="f5-title">맑은 밤·유성우 알림</h3>
+        <p class="feature-card-desc" data-i18n="f5-desc">켜 두면 매일 정한 시각 무렵 구름량을 확인해 맑을 때만 알려 줍니다. 주요 유성우 7개의 극대 시각을 계산해 보여 주고, 전날 저녁 알림을 예약할 수 있습니다.</p>
       </div>
 
       <div class="feature-card">
         <div class="feature-icon">🔒</div>
-        <h3 class="feature-card-title" data-i18n="f6-title">보안 및 로컬 오프라인 최우선</h3>
-        <p class="feature-card-desc" data-i18n="f6-desc">사용자의 민감한 개인정보나 관측 일기, 사진 데이터는 로컬 단말기에만 암호화 보관되며, 원격 클라우드 수동 동기화를 통해서만 안전하게 백업 통제됩니다.</p>
+        <h3 class="feature-card-title" data-i18n="f6-title">기기에만 저장</h3>
+        <p class="feature-card-desc" data-i18n="f6-desc">관측 일기, 사진, 후기, 설정은 기기의 앱 저장 공간에만 있고 계정·서버·동기화가 없습니다. 별도 암호화는 하지 않으며 클라우드 백업에서도 제외됩니다. 날씨 조회 때만 대략적인 위치가 Open-Meteo로 전송됩니다.</p>
       </div>
 
     </div>
@@ -690,8 +688,8 @@
   <section id="setup" class="setup">
     <div class="container">
       <div class="section-header">
-        <h2 class="section-title"><span data-i18n="setup-title">로컬 로드맵 & 시작하기</span></h2>
-        <p class="section-desc" data-i18n="setup-desc">단 3단계 만으로 나만의 천체 망원경 앱을 빌드하고 실행하세요</p>
+        <h2 class="section-title"><span data-i18n="setup-title">빌드하기</span></h2>
+        <p class="section-desc" data-i18n="setup-desc">두 단계로 빌드해 실행할 수 있습니다</p>
       </div>
       <div class="setup-steps">
         
@@ -707,18 +705,9 @@
         <div class="step-item">
           <div class="step-num">2</div>
           <div class="step-content">
-            <h4 class="step-title" data-i18n="s2-title">인공지능 Secrets 환경 변수 주입</h4>
-            <p class="step-desc" data-i18n="s2-desc">프로젝트 루트 경로에 .env 파일을 생성하고 본인의 Google AI Studio API 키를 주입합니다. (키가 없으면 오프라인 탄력 모드로 작동합니다.)</p>
-            <div class="code-block">GEMINI_API_KEY=AIzaSy...YourActualGeminiKey...</div>
-          </div>
-        </div>
-
-        <div class="step-item">
-          <div class="step-num">3</div>
-          <div class="step-content">
-            <h4 class="step-title" data-i18n="s3-title">원스톱 릴리즈 빌드 및 데스크톱 추출</h4>
-            <p class="step-desc" data-i18n="s3-desc">Gradle을 통해 App Bundle을 컴파일하고, 전용 우회 릴리즈 스크립트를 통해 Windows 바탕화면에 이식합니다.</p>
-            <div class="code-block">.\gradlew.bat bundleRelease<br>powershell -ExecutionPolicy Bypass -File scripts\export-play-store-release.ps1</div>
+            <h4 class="step-title" data-i18n="s3-title">빌드</h4>
+            <p class="step-desc" data-i18n="s3-desc">Gradle로 디버그 APK를 빌드합니다. API 키나 별도 설정 파일은 필요 없습니다.</p>
+            <div class="code-block">.\gradlew.bat assembleDebug</div>
           </div>
         </div>
 
@@ -730,7 +719,7 @@
   <footer>
     <div class="container">
       <div class="footer-brand">🌌 별자리 탐험 — Stargaze Explorer</div>
-      <p class="footer-desc" data-i18n="footer-desc">실시간 자이로 센서 및 모바일 카메라 기반 천체 관측 어시스턴트 앱으로, Google AI Studio 공식 Android 템플릿 수출판을 프리미엄 버전으로 고도화한 독립 프로젝트입니다.</p>
+      <p class="footer-desc" data-i18n="footer-desc">별자리 도감과 관측 일기를 담은 안드로이드 앱입니다. Google AI Studio의 Android 템플릿에서 출발해 따로 다듬은 개인 프로젝트입니다.</p>
       <ul class="footer-links">
         <li><a href="https://github.com/jeiel85/stargaze-explorer-android">GitHub</a></li>
         <li><a href="privacy.html" data-i18n="nav-privacy">개인정보 처리방침</a></li>
@@ -746,67 +735,63 @@
         "nav-features": "주요 기능",
         "nav-setup": "시작하기",
         "nav-privacy": "개인정보 처리방침",
-        "hero-badge": "Google AI Studio 공식 템플릿 기반 고도화 완료",
+        "hero-badge": "Android · Kotlin · Jetpack Compose",
         "hero-title": "밤하늘을 조준하다,<br>내 손안의 <span>우주 정원</span>",
-        "hero-desc": "실시간 자이로 센서/CameraX 연동 AR 별자리 지도와 차세대 Gemini 3.5 Flash 날씨 특보 코치, 그리고 Room DB에 쌓여가는 나만의 영롱한 사진 관측 도감을 지금 바로 만나보세요.",
+        "hero-desc": "손으로 끌어 보는 별자리 그림, Open-Meteo 구름량으로 만드는 오늘 밤 관측 안내, 사진과 함께 남기는 관측 일기와 도감을 담았습니다.",
         "cta-git": "GitHub 저장소",
         "cta-more": "기능 자세히 보기",
-        "features-title": "주요 프리미엄 기능",
-        "features-desc": "최첨단 모바일 그래픽스 및 천문 지능이 결합한 완전히 새로운 차원의 별자리 관측 라이프",
-        "f1-title": "실시간 천체 AR 탐험 지도",
-        "f1-desc": "모바일 자이로/나침반 센서와 CameraX 라이브 뷰파인더를 연동하여, 카메라 렌즈가 비추는 밤하늘에 은하 좌표계와 화려한 신화 속 별자리 기하선들을 정교하게 결합 오버레이합니다.",
-        "f2-title": "Gemini 3.5 Flash 천문 코치",
-        "f2-desc": "유효한 API 키가 연동되면 Gemini 3.5 Flash가 실시간 기온/구름/습도를 종합하여 감성적인 최적 관측 조언과 방한 대책을 생성합니다. 키가 없거나 오프라인일 때도 탄력적으로 로컬 가이드로 즉시 폴백합니다.",
-        "f3-title": "Room 기반 관측 일기장 & 도감",
-        "f3-desc": "내가 목격한 별자리 관측 로그와 소중한 밤하늘 현장 사진을 로컬 Room DB에 영구 보존합니다. 일기를 남길 때마다 도감 상의 별자리가 금빛 카드로 해제되며 성취감을 선물합니다.",
-        "f4-title": "실시간 관측가 공유 커뮤니티",
-        "f4-desc": "강릉 안반데기, 가평 화악산, 양평 벗고개 등 대한민국 유명 관측 명소의 실시간 날씨 인덱스와 전국의 모험가들이 업로드한 은하 사진들을 한눈에 공유하고 좋아요와 댓글로 소통합니다.",
-        "f5-title": "대유성우 및 월식 특보 알림",
-        "f5-desc": "페르세우스 유성우 극대기나 블러드문 개기월식 등 놓쳐선 안 될 메이저 우주 일정들을 사전 터치 한 번으로 알람 예약하고, 피크 타임 기상 상황에 맞춰 지능형 푸시 특보를 수령합니다.",
-        "f6-title": "보안 및 로컬 오프라인 최우선",
-        "f6-desc": "사용자의 민감한 개인정보나 관측 일기, 사진 데이터는 로컬 단말기에만 암호화 보관되며, 원격 클라우드 수동 동기화를 통해서만 안전하게 백업 통제됩니다.",
-        "setup-title": "로컬 로드맵 & 시작하기",
-        "setup-desc": "단 3단계 만으로 나만의 천체 망원경 앱을 빌드하고 실행하세요",
+        "features-title": "주요 기능",
+        "features-desc": "별자리 그림, 관측 안내, 기록, 알림",
+        "f1-title": "별자리 그림 지도",
+        "f1-desc": "대표 별자리 9개의 약식 그림을 손으로 끌어 살펴보고, 누르면 계절·밝은 별·신화를 볼 수 있습니다. 카메라 화면을 배경으로 깔 수 있지만 기기 방향 센서를 쓰지 않으므로 실제 하늘 위치와 맞춰지지는 않습니다.",
+        "f2-title": "구름량 기반 관측 안내",
+        "f2-desc": "Open-Meteo의 현재 구름량과 기온으로 관측 등급, 이달의 별자리, 옷차림을 정해진 규칙에 따라 안내합니다. AI 모델은 쓰지 않으며, 날씨를 받지 못하면 '알 수 없음'으로 표시합니다.",
+        "f3-title": "관측 일기장 & 도감",
+        "f3-desc": "별자리, 장소, 하늘 상태, 별점, 메모와 직접 고르거나 찍은 사진을 기기에 저장합니다. 기록은 고치거나 지울 수 있고, 기록한 별자리는 도감에 표시됩니다.",
+        "f4-title": "국내 관측 명소",
+        "f4-desc": "강릉 안반데기, 화악산 쌈지공원, 양평 벗고개, 함백산 만항재의 고도와 광공해 정보를 담았고, 다녀온 뒤 내 별점과 후기를 기기에 남길 수 있습니다. 다른 사용자와 공유하는 기능은 없습니다.",
+        "f5-title": "맑은 밤·유성우 알림",
+        "f5-desc": "켜 두면 매일 정한 시각 무렵 구름량을 확인해 맑을 때만 알려 줍니다. 주요 유성우 7개의 극대 시각을 계산해 보여 주고, 전날 저녁 알림을 예약할 수 있습니다.",
+        "f6-title": "기기에만 저장",
+        "f6-desc": "관측 일기, 사진, 후기, 설정은 기기의 앱 저장 공간에만 있고 계정·서버·동기화가 없습니다. 별도 암호화는 하지 않으며 클라우드 백업에서도 제외됩니다. 날씨 조회 때만 대략적인 위치가 Open-Meteo로 전송됩니다.",
+        "setup-title": "빌드하기",
+        "setup-desc": "두 단계로 빌드해 실행할 수 있습니다",
         "s1-title": "저장소 복제 및 임포트",
         "s1-desc": "Android Studio를 구동한 뒤 Git 저장소를 복제하거나 임포트합니다.",
-        "s2-title": "인공지능 Secrets 환경 변수 주입",
-        "s2-desc": "프로젝트 루트 경로에 .env 파일을 생성하고 본인의 Google AI Studio API 키를 주입합니다. (키가 없으면 오프라인 탄력 모드로 작동합니다.)",
-        "s3-title": "원스톱 릴리즈 빌드 및 데스크톱 추출",
-        "s3-desc": "Gradle을 통해 App Bundle을 컴파일하고, 전용 우회 릴리즈 스크립트를 통해 Windows 바탕화면에 이식합니다.",
-        "footer-desc": "실시간 자이로 센서 및 모바일 카메라 기반 천체 관측 어시스턴트 앱으로, Google AI Studio 공식 Android 템플릿 수출판을 프리미엄 버전으로 고도화한 독립 프로젝트입니다."
+        "s3-title": "빌드",
+        "s3-desc": "Gradle로 디버그 APK를 빌드합니다. API 키나 별도 설정 파일은 필요 없습니다.",
+        "footer-desc": "별자리 도감과 관측 일기를 담은 안드로이드 앱입니다. Google AI Studio의 Android 템플릿에서 출발해 따로 다듬은 개인 프로젝트입니다."
       },
       en: {
         "nav-features": "Features",
         "nav-setup": "Get Started",
         "nav-privacy": "Privacy Policy",
-        "hero-badge": "Upgraded from Google AI Studio Official Android Export",
+        "hero-badge": "Android · Kotlin · Jetpack Compose",
         "hero-title": "Aim at the Sky,<br>Your Pocket <span>Cosmic Garden</span>",
-        "hero-desc": "Experience a real-time gyroscope/CameraX AR star map, live weather alerts driven by Gemini 3.5 Flash, and Room DB-backed photo journals. Explore the cosmos tonight.",
+        "hero-desc": "A constellation chart you drag by hand, tonight's observing tip built from Open-Meteo cloud cover, and a photo journal with a constellation catalogue. The app's interface is in Korean.",
         "cta-git": "GitHub Repo",
         "cta-more": "Explore Features",
-        "features-title": "Premium Core Features",
-        "features-desc": "Next-generation mobile graphics and astronomical intelligence combined for stellar explorers.",
-        "f1-title": "Real-time Celestial AR Map",
-        "f1-desc": "Integrates device gyroscope/compass sensors with CameraX live viewfinder to overlay astronomical grids and gorgeous mythological figures directly onto the real-night sky.",
-        "f2-title": "Gemini 3.5 Flash Astro-Coach",
-        "f2-desc": "Gathers live local temperature/clouds/humidity via open APIs. Generates warm personalized outdoor clothing tips. Resiliently falls back to local astronomical rules if offline.",
-        "f3-title": "Room DB-backed Journal & Catalog",
-        "f3-desc": "Persists custom observation logs and starlight captures onto local storage. Unlocks celestial items in your interactive encyclopedia as golden cards with accomplishments.",
-        "f4-title": "Active Stargazers Community Feed",
-        "f4-desc": "Check live outdoor indices for Korea's top 4 high-altitude dark sites. Share beautiful galaxy illustrations, exchange comments, and enjoy likes with stargazers nationwide.",
-        "f5-title": "Astronomical Events Push Warnings",
-        "f5-desc": "Subscribe to peak schedules of major meteor showers or total lunar eclipses with a single tap. Receive smart push notifications optimized for local viewing timing.",
-        "f6-title": "Local-First Privacy & Backup",
-        "f6-desc": "Your sensitive journals, logs, and photos are encrypted and stored 100% locally. Back up and sync manually to remote clouds only when explicitly requested.",
-        "setup-title": "Stargazing Roadmap",
-        "setup-desc": "Build and run your custom telescope companion in just 3 quick steps.",
+        "features-title": "Features",
+        "features-desc": "Chart, observing tip, journal and reminders",
+        "f1-title": "Constellation chart",
+        "f1-desc": "Drag schematic figures of nine well-known constellations and tap one for its season, brightest star and myth. The camera picture can be used as a backdrop, but the chart does not use orientation sensors and is not aligned with the real sky.",
+        "f2-title": "Cloud-cover based tip",
+        "f2-desc": "Current cloud cover and temperature from Open-Meteo are turned into an observing grade, constellations of the month and clothing advice by fixed rules. No AI model is involved. If the weather cannot be loaded the app says so instead of guessing.",
+        "f3-title": "Journal & catalogue",
+        "f3-desc": "Save the constellation, place, sky condition, rating, notes and a photo you picked or took. Entries can be edited or deleted, and recorded constellations are marked in the catalogue.",
+        "f4-title": "Stargazing spots in Korea",
+        "f4-desc": "Altitude and light-pollution notes for Anbandegi, Hwaaksan, Beotgogae and Manhangjae, plus your own rating and notes kept on the device. Nothing is shared with other users.",
+        "f5-title": "Clear-night and meteor shower reminders",
+        "f5-desc": "When switched on, the app checks cloud cover around the hour you chose and notifies you only on clear nights. It also computes the peak times of seven major meteor showers and can remind you the evening before.",
+        "f6-title": "Kept on the device",
+        "f6-desc": "Journal entries, photos, notes and settings stay in the app's storage on your device. There is no account, server or sync. The data is not separately encrypted and is excluded from cloud backup. Only an approximate location is sent to Open-Meteo to fetch the weather.",
+        "setup-title": "Build",
+        "setup-desc": "Two steps to build and run",
         "s1-title": "Clone & Import Repo",
         "s1-desc": "Open Android Studio and import this project directly from our Git repository.",
-        "s2-title": "Inject AI Secrets Environment",
-        "s2-desc": "Create a .env file at the root path and set your own Gemini API key. (Resiliently runs offline if omitted.)",
-        "s3-title": "One-Stop Compile & Desktop Export",
-        "s3-desc": "Compile Android App Bundle (AAB) via Gradle, and run our bypass release script to export it directly to your Windows desktop.",
-        "footer-desc": "A premium gyroscope and CameraX-driven celestial stargazing assistant app, independently upgraded and enhanced from the Google AI Studio Android Template Export."
+        "s3-title": "Build",
+        "s3-desc": "Build a debug APK with Gradle. No API key or extra configuration file is needed.",
+        "footer-desc": "An Android app with a constellation catalogue and an observing journal. A personal project that started from the Google AI Studio Android template."
       }
     };
 

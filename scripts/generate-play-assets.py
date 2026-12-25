@@ -263,7 +263,7 @@ def build_feature_graphic(w: int = 1024, h: int = 500) -> Image.Image:
 
     # Soft glow behind title
     title = "별자리 탐험"
-    sub = "AR 별자리 · 관측 코칭 · 사진 일기"
+    sub = "별자리 지도 · 관측 안내 · 사진 일기"
     tx, ty = 60, 150
 
     # glow

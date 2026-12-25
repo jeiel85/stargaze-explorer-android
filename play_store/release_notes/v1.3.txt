@@ -1,0 +1,18 @@
+<ko-KR>
+• 관측 일기에 직접 고르거나 찍은 사진을 넣을 수 있고, 기록을 고칠 수 있습니다. 삭제 전에는 한 번 더 묻습니다.
+• 맑은 밤 알림이 실제로 예약됩니다. 정한 시각 무렵 구름량을 확인해 맑을 때만 알립니다.
+• 유성우 극대 시각을 해마다 계산해 보여 주고, 전날 저녁 알림을 예약할 수 있습니다.
+• 도감 카드를 누르면 계절·밝은 별·신화를 볼 수 있습니다.
+• 실제로는 동작하지 않던 커뮤니티·동기화·로그인 표시를 없앴습니다.
+• 별자리 지도는 AR이 아니므로 이름을 바로잡았고, 누르는 위치가 어긋나던 문제를 고쳤습니다.
+• 날씨를 못 받으면 '다시 시도'를 보여 주고, 화면을 돌려도 입력이 유지됩니다.
+</ko-KR>
+<en-US>
+• Journal entries can hold a photo you pick or take, and can be edited. Deleting asks first.
+• The clear-night reminder is really scheduled now and notifies only on clear nights.
+• Meteor shower peaks are computed each year, with a reminder the evening before.
+• Tap a catalogue card for season, brightest star and myth.
+• Removed community, sync and sign-in screens that did nothing.
+• The chart is no longer called AR; its tap targets now match.
+• Weather failures show a retry button.
+</en-US>

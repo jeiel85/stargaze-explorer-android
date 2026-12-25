@@ -1,48 +1,74 @@
 package io.stargaze.explorer.ui.viewmodel
 
 import android.app.Application
-import android.app.NotificationChannel
-import android.app.NotificationManager
-import android.content.Context
-import android.os.Build
-import androidx.core.app.NotificationCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import io.stargaze.explorer.data.astro.MeteorShowerCalendar
+import io.stargaze.explorer.data.astro.MeteorShowerPeak
 import io.stargaze.explorer.data.local.AppDatabase
 import io.stargaze.explorer.data.location.LocationProvider
-import io.stargaze.explorer.data.model.CommunityPost
-import io.stargaze.explorer.data.model.Constellation
 import io.stargaze.explorer.data.model.ObservationLog
 import io.stargaze.explorer.data.model.PlaceReview
 import io.stargaze.explorer.data.model.StargazingPlace
+import io.stargaze.explorer.data.photo.JournalPhotoStore
+import io.stargaze.explorer.data.prefs.UserPrefs
+import io.stargaze.explorer.data.prefs.UserSettings
 import io.stargaze.explorer.data.remote.CurrentWeatherData
+import io.stargaze.explorer.data.remote.StargazingAdvisor
 import io.stargaze.explorer.data.repository.StargazingRepository
+import io.stargaze.explorer.notify.AlertScheduler
+import io.stargaze.explorer.notify.StargazeNotifier
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
+
+/** What the weather panel should show. */
+enum class WeatherStatus { IDLE, LOADING, LOADED, FAILED, NO_LOCATION }
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private val repository: StargazingRepository
+    private val prefs = UserPrefs(application)
 
     // Database state flows
     val allLogs: StateFlow<List<ObservationLog>>
     val allPlaces: StateFlow<List<StargazingPlace>>
-    val allCommunityPosts: StateFlow<List<CommunityPost>>
 
-    // Active User Profile State
-    val userProfile = MutableStateFlow(UserProfile("별빛 소년", "nebula", "지구계 은하 탐사자"))
-    val isLoggedIn = MutableStateFlow(true) // Start authenticated for smooth evaluation
+    // Settings persisted in DataStore (profile, reminder switch and hour, event reminders)
+    private val settings: StateFlow<UserSettings> =
+        prefs.settings.stateIn(viewModelScope, SharingStarted.Eagerly, UserSettings())
+
+    val userProfile: StateFlow<UserProfile> = settings
+        .map { UserProfile(it.nickname, it.avatar, titleForAvatar(it.avatar)) }
+        .stateIn(
+            viewModelScope, SharingStarted.Eagerly,
+            UserProfile(UserSettings.DEFAULT_NICKNAME, UserSettings.DEFAULT_AVATAR, titleForAvatar(UserSettings.DEFAULT_AVATAR))
+        )
+    val isAlertEnabled: StateFlow<Boolean> = settings
+        .map { it.alertEnabled }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+    val selectedAlertHour: StateFlow<Int> = settings
+        .map { it.alertHour }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, UserSettings.DEFAULT_ALERT_HOUR)
 
     // Selected Stargazing Spot for details/reviews
     val selectedPlaceId = MutableStateFlow<Int?>(1)
     val selectedPlaceReviews = MutableStateFlow<List<PlaceReview>>(emptyList())
 
-    // Astronomical Recommendations & Dynamic Weather
+    // Location, weather and the rule-based tip
     val selectedLocationIndex = MutableStateFlow(0) // 0: GPS/Current, 1: Anbandegi, 2: Hwaaksan, 3: Beotgogae, 4: Hambacksan
     val currentLocationName = MutableStateFlow("현재 위치 확인 중…")
     val currentLatitude = MutableStateFlow(0.0)
@@ -51,24 +77,22 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val hasResolvedLocation = MutableStateFlow(false)
 
     val currentWeatherData = MutableStateFlow<CurrentWeatherData?>(null)
-    val recommendationTip = MutableStateFlow("밤하늘을 분석하는 중...")
+    val weatherStatus = MutableStateFlow(WeatherStatus.IDLE)
+    val recommendationTip = MutableStateFlow("위치를 확인하면 오늘 밤 관측 안내를 보여 드립니다.")
     val isLoadingTip = MutableStateFlow(false)
 
-    // Notification Alerts Settings State
-    val isAlertEnabled = MutableStateFlow(true)
-    val selectedAlertHour = MutableStateFlow(22) // 10 PM default
-    val notificationSentCount = MutableStateFlow(0)
-
-    // Offline data-syncing state
-    val isSyncing = MutableStateFlow(false)
-    val unsyncedCount = MutableStateFlow(0)
-
-    // Camera view backing configuration for AR view
+    // Camera backdrop of the sky chart
     val isArCameraOn = MutableStateFlow(false)
 
-    // Interactive sky map drag offsets (for AR panning!)
+    // Sky chart drag offsets
     val skyMapDragX = MutableStateFlow(0f)
     val skyMapDragY = MutableStateFlow(0f)
+
+    // Meteor shower peaks for the coming year, computed on the device (see MeteorShowerCalendar)
+    private val upcomingPeaks: List<MeteorShowerPeak> = MeteorShowerCalendar.upcoming(System.currentTimeMillis())
+    val astronomicalEvents: StateFlow<List<AstronomicalEvent>> = settings
+        .map { s -> upcomingPeaks.map { toEvent(it, it.key in s.subscribedEvents) } }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, upcomingPeaks.map { toEvent(it, false) })
 
     init {
         val database = AppDatabase.getDatabase(application)
@@ -85,18 +109,20 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         allPlaces = repository.allPlaces.stateIn(
             viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList()
         )
-        allCommunityPosts = repository.allCommunityPosts.stateIn(
-            viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList()
-        )
 
-        // Async seed database state; weather/tips wait until a location is resolved
         viewModelScope.launch {
-            // Clean up legacy mock reviews/posts (and recompute ratings) before the
-            // catalog upsert so existing users land on real stats only.
+            // Remove data earlier builds made up before the catalog upsert.
             repository.runFakeSeedCleanupOnce(application.applicationContext)
             repository.checkAndSeedDatabase()
-            updateUnsyncedCount()
-            checkAndNotifyMonthlyAstronomicalEvents()
+        }
+
+        // The reminder schedule lives in WorkManager and survives restarts; this only repairs it
+        // when the switch is on but the work is missing (for example after app data restore).
+        viewModelScope.launch {
+            val saved = prefs.settings.first()
+            if (saved.alertEnabled) {
+                AlertScheduler.scheduleNightAlert(application, saved.alertHour, replace = false)
+            }
         }
 
         // Observe reviews for the active place
@@ -114,7 +140,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private var weatherJob: Job? = null
 
     /**
-     * Load weather and the recommendation tip for the currently selected location.
+     * Load weather and the tip for the currently selected location.
      * A newer request cancels the previous one so a slow response for a location the user
      * already left can no longer overwrite the data of the location now on screen.
      */
@@ -126,13 +152,20 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         // LAZY start so weatherJob is assigned before the body can run and reach `finally`.
         val job = viewModelScope.launch(start = CoroutineStart.LAZY) {
             isLoadingTip.value = true
+            weatherStatus.value = WeatherStatus.LOADING
             try {
+                // The nightly reminder checks the place the user last looked at.
+                prefs.setLastLocation(lat, lng, location)
                 val weather = repository.fetchWeather(lat, lng)
                 currentWeatherData.value = weather
-                // Pass null through when the weather request failed instead of inventing
-                // 12°C / 15% cloud cover and presenting it as the current conditions.
-                recommendationTip.value = repository.getGeminiStargazingTip(
-                    location, weather?.temperature, weather?.cloudCover
+                weatherStatus.value = if (weather != null) WeatherStatus.LOADED else WeatherStatus.FAILED
+                // Null weather is passed through as "unknown"; nothing is invented for it.
+                recommendationTip.value = StargazingAdvisor.buildOfflineRecommendation(
+                    locationName = location,
+                    temperature = weather?.temperature,
+                    cloudCover = weather?.cloudCover,
+                    month = Calendar.getInstance().get(Calendar.MONTH) + 1,
+                    eventLines = nearEventLines()
                 )
             } finally {
                 if (weatherJob === coroutineContext[Job]) isLoadingTip.value = false
@@ -140,6 +173,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
         weatherJob = job
         job.start()
+    }
+
+    /** Retry button of the weather panel. */
+    fun retryWeather() {
+        if (selectedLocationIndex.value == 0 && !hasResolvedLocation.value) {
+            refreshCurrentLocation()
+        } else {
+            loadWeatherAndTips()
+        }
     }
 
     /**
@@ -153,7 +195,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val context = getApplication<Application>().applicationContext
         if (!LocationProvider.hasLocationPermission(context)) {
             if (!hasResolvedLocation.value) {
-                currentLocationName.value = "위치 권한이 필요해요"
+                currentLocationName.value = "위치 권한이 필요합니다"
+                weatherStatus.value = WeatherStatus.NO_LOCATION
+                recommendationTip.value =
+                    "위치 권한이 없어 현재 위치의 날씨를 볼 수 없습니다. 위치 권한을 허용하거나, 위의 위치 이름을 눌러 관측 명소를 골라 주세요."
             }
             return
         }
@@ -172,7 +217,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     hasResolvedLocation.value = true
                     loadWeatherAndTips()
                 } else if (!hasResolvedLocation.value) {
-                    currentLocationName.value = "위치를 가져올 수 없어요"
+                    currentLocationName.value = "위치를 가져올 수 없습니다"
+                    weatherStatus.value = WeatherStatus.NO_LOCATION
+                    recommendationTip.value =
+                        "현재 위치를 찾지 못했습니다. 기기의 위치 설정을 확인한 뒤 다시 시도하거나, 위의 위치 이름을 눌러 관측 명소를 골라 주세요."
                 }
             } finally {
                 isResolvingLocation.value = false
@@ -217,10 +265,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         loadWeatherAndTips()
     }
 
-    // Community and logs operations
+    // Journal
     fun addObservationLog(constellation: String, location: String, notes: String, rating: Float, weather: String, photoUri: String?) {
         viewModelScope.launch {
-            val successId = repository.insertLog(
+            repository.insertLog(
                 ObservationLog(
                     constellationName = constellation,
                     date = getTodayDateString(),
@@ -230,40 +278,43 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     rating = rating,
                     weather = weather,
                     photoUri = photoUri,
-                    isSynced = false, // starts unsynced for offline synchronization demonstration!
                     observerName = userProfile.value.nickname
                 )
             )
-            updateUnsyncedCount()
+        }
+    }
+
+    /** Saves edits to an existing entry. Its date, time and id are kept. */
+    fun updateObservationLog(original: ObservationLog, constellation: String, location: String, notes: String, rating: Float, weather: String, photoUri: String?) {
+        viewModelScope.launch {
+            repository.updateLog(
+                original.copy(
+                    constellationName = constellation,
+                    location = location,
+                    notes = notes,
+                    rating = rating,
+                    weather = weather,
+                    photoUri = photoUri
+                )
+            )
+            if (original.photoUri != photoUri) deletePhotoFile(original.photoUri)
         }
     }
 
     fun deleteObservationLog(log: ObservationLog) {
         viewModelScope.launch {
             repository.deleteLog(log)
-            updateUnsyncedCount()
+            deletePhotoFile(log.photoUri)
         }
     }
 
-    fun syncLogsOffline() {
-        if (isSyncing.value) return
-        viewModelScope.launch {
-            isSyncing.value = true
-            val syncedAmount = repository.simulateSync()
-            isSyncing.value = false
-            updateUnsyncedCount()
-            if (syncedAmount > 0) {
-                stargazingSystemNotification("동기화 완료 🌌", "내 관측 기록장 ${syncedAmount}개가 실시간 원격 은하 데이터베이스와 동기화되었습니다!")
-            }
-        }
+    /** Removes a photo that was attached in the form but never saved with an entry. */
+    fun discardPhotoFile(name: String?) {
+        viewModelScope.launch { deletePhotoFile(name) }
     }
 
-    private fun updateUnsyncedCount() {
-        // Read the table directly: allLogs.value lags behind a just-finished insert/delete
-        // (Room re-emits asynchronously), which left the badge one change behind.
-        viewModelScope.launch {
-            unsyncedCount.value = repository.countUnsyncedLogs()
-        }
+    private suspend fun deletePhotoFile(value: String?) = withContext(Dispatchers.IO) {
+        JournalPhotoStore.delete(getApplication<Application>().filesDir, value)
     }
 
     fun submitPlaceReview(placeId: Int, content: String, rating: Float) {
@@ -272,178 +323,142 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun postToCommunity(constellation: String?, content: String, photoUri: String?) {
-        viewModelScope.launch {
-            repository.createCommunityPost(
-                authorName = userProfile.value.nickname,
-                avatar = userProfile.value.avatar,
-                constellation = constellation,
-                content = content,
-                photoUri = photoUri,
-                location = currentLocationName.value
-            )
-        }
+    // Profile
+    fun saveProfile(nickname: String, avatar: String) {
+        viewModelScope.launch { prefs.setProfile(nickname.trim(), avatar) }
     }
 
-    fun likePost(postId: Int) {
-        viewModelScope.launch {
-            repository.toggleLikePost(postId)
-        }
-    }
-
-    fun commentPost(postId: Int) {
-        viewModelScope.launch {
-            repository.addCommentPost(postId)
-        }
-    }
-
-    fun handleSocialLogin(nickname: String, avatar: String) {
-        userProfile.value = UserProfile(nickname, avatar, assignTitleForBadge(avatar))
-        isLoggedIn.value = true
-    }
-
-    fun handleLogout() {
-        isLoggedIn.value = false
-    }
-
-    private fun assignTitleForBadge(avatar: String): String {
+    private fun titleForAvatar(avatar: String): String {
         return when (avatar) {
-            "nebula" -> "성운 관찰학자"
-            "comet" -> "혜성 추적 요원"
-            "supernova" -> "초신성 항해사"
-            else -> "은하수 모험가"
+            "nebula" -> "성운 관찰자"
+            "comet" -> "혜성 추적자"
+            "supernova" -> "초신성 탐험가"
+            else -> "별지기"
         }
     }
 
-    // Simulated Android Push Notification System!
-    fun testStargazingAlert(title: String = "관측 알람 🌌", message: String = "오늘 밤 하늘 상태가 아주 좋습니다! 어서 밖으로 나가 가로등 불빛이 없는 곳에서 밤하늘을 찾아보세요.") {
-        stargazingSystemNotification(title, message)
-        notificationSentCount.value += 1
-    }
-
-    private fun stargazingSystemNotification(title: String, message: String) {
-        val context = getApplication<Application>().applicationContext
-        val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        val channelId = "stargazing_alerts_channel_id"
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(
-                channelId, "별자리 관측 알림", NotificationManager.IMPORTANCE_HIGH
-            ).apply {
-                description = "알맞은 별 관측 타이밍 안내 알림"
+    // Nightly clear-sky reminder
+    fun setAlertEnabled(enabled: Boolean) {
+        val context = getApplication<Application>()
+        viewModelScope.launch {
+            // If the switch could not be saved it stays as it was, and so does the schedule.
+            if (!prefs.setAlertEnabled(enabled)) return@launch
+            if (enabled) {
+                AlertScheduler.scheduleNightAlert(context, selectedAlertHour.value, replace = true)
+            } else {
+                AlertScheduler.cancelNightAlert(context)
             }
-            notificationManager.createNotificationChannel(channel)
         }
+    }
 
-        val notification = NotificationCompat.Builder(context, channelId)
-            .setSmallIcon(android.R.drawable.star_big_on)
-            .setContentTitle(title)
-            .setContentText(message)
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setAutoCancel(true)
-            .build()
+    fun setAlertHour(hour: Int) {
+        val context = getApplication<Application>()
+        viewModelScope.launch {
+            if (!prefs.setAlertHour(hour)) return@launch
+            if (isAlertEnabled.value) AlertScheduler.scheduleNightAlert(context, hour, replace = true)
+        }
+    }
 
-        notificationManager.notify(System.currentTimeMillis().toInt(), notification)
+    /**
+     * Shows the current conditions of the selected location as a notification right now.
+     * @return false when nothing was shown (no weather loaded yet, or notifications are blocked)
+     */
+    fun notifyCurrentConditions(): Boolean {
+        val weather = currentWeatherData.value ?: return false
+        val context = getApplication<Application>()
+        val title = "${currentLocationName.value} 지금 하늘"
+        val message = "구름 ${weather.cloudCover.toInt()}%, 기온 ${weather.temperature}°C (Open-Meteo 기준)"
+        return StargazeNotifier.post(context, StargazeNotifier.ID_CONDITIONS_NOW, title, message)
+    }
+
+    // Meteor shower reminders
+    /**
+     * @return false when the reminder could not be scheduled because its time has passed
+     */
+    fun setEventSubscribed(eventKey: String, subscribed: Boolean): Boolean {
+        val context = getApplication<Application>()
+        val peak = upcomingPeaks.firstOrNull { it.key == eventKey } ?: return false
+        val event = toEvent(peak, subscribed)
+        if (subscribed && event.reminderMillis <= System.currentTimeMillis()) return false
+        viewModelScope.launch {
+            // The subscription is saved first: the worker only notifies for saved subscriptions,
+            // and the card shows "scheduled" only once both steps are done.
+            val saved = prefs.setEventSubscribed(eventKey, subscribed, upcomingPeaks.map { it.key }.toSet())
+            if (!saved) return@launch
+            if (subscribed) {
+                AlertScheduler.scheduleEventAlert(
+                    context = context,
+                    key = eventKey,
+                    title = "${event.title} 극대가 가깝습니다",
+                    message = "${event.date}. 달빛과 날씨에 따라 보이는 수는 크게 달라집니다.",
+                    atMillis = event.reminderMillis
+                )
+            } else {
+                AlertScheduler.cancelEventAlert(context, eventKey)
+            }
+        }
+        return true
+    }
+
+    private fun toEvent(peak: MeteorShowerPeak, subscribed: Boolean): AstronomicalEvent {
+        val zone = TimeZone.getDefault()
+        val now = Calendar.getInstance(zone)
+        val peakCal = Calendar.getInstance(zone).apply { timeInMillis = peak.peakMillis }
+        return AstronomicalEvent(
+            key = peak.key,
+            title = peak.shower.name,
+            date = formatPeak(peak.peakMillis, zone),
+            type = "유성우",
+            description = "모천체: ${peak.shower.parentBody}. 이상적인 조건에서 시간당 최대 약 ${peak.shower.zhr}개(ZHR, 국제유성기구 기준)이며, " +
+                "달빛·날씨·광공해에 따라 실제로 보이는 수는 훨씬 적을 수 있습니다. 극대 시각 앞뒤 밤에 보기 좋습니다.",
+            reminderMillis = MeteorShowerCalendar.reminderMillis(peak.peakMillis, zone),
+            isThisMonth = peakCal.get(Calendar.YEAR) == now.get(Calendar.YEAR) &&
+                peakCal.get(Calendar.MONTH) == now.get(Calendar.MONTH),
+            isSubscribed = subscribed
+        )
+    }
+
+    /** Peaks within the next two weeks, for the tip text. */
+    private fun nearEventLines(): List<String> {
+        val now = System.currentTimeMillis()
+        val zone = TimeZone.getDefault()
+        return upcomingPeaks
+            .filter { it.peakMillis in now..(now + 14L * 24 * 60 * 60 * 1000) }
+            .map { "${it.shower.name} (${formatPeak(it.peakMillis, zone)})" }
+    }
+
+    private fun formatPeak(millis: Long, zone: TimeZone): String {
+        val format = SimpleDateFormat("yyyy년 M월 d일 H시쯤 극대", Locale.KOREAN).apply { timeZone = zone }
+        return format.format(Date(millis))
     }
 
     // Helper utilities for date/time formatted string
     private fun getTodayDateString(): String {
-        val sdf = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.KOREAN)
-        return sdf.format(java.util.Date())
+        val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.KOREAN)
+        return sdf.format(Date())
     }
 
     private fun getCurrentTimeString(): String {
-        val sdf = java.text.SimpleDateFormat("HH:mm", java.util.Locale.KOREAN)
-        return sdf.format(java.util.Date())
-    }
-
-    // Special Astronomical Events List (No external API dependency)
-    val astronomicalEvents = MutableStateFlow(listOf(
-        AstronomicalEvent(1, "목성-토성 이중 대접근 우주쇼", "2026-05-26 ~ 05-31", "행성합", "목성과 토성이 동쪽 청명한 밤하늘에서 아주 가깝게 접근 정렬하는 절호의 관측 이벤트입니다!"),
-        AstronomicalEvent(2, "물병자리 에타 유성우 극대기", "2026-05-05 ~ 05-07", "유성우", "핼리 혜성의 잔해들이 지구 대기권을 관통하며 연출하는 5월 초순의 화려한 별똥별 비입니다."),
-        AstronomicalEvent(3, "페르세우스자리 대유성우 최극대", "2026-08-12 ~ 08-13", "유성우", "연중 가장 엄청나고 굵은 은하 빛줄기들을 볼 수 있는 3대 메이저 유성우의 화려한 쇼 피크!"),
-        AstronomicalEvent(4, "대유럽 개기일식 우주 대정렬", "2026-08-12", "일식", "태양이 달의 영역에 완벽히 은폐되어 순백색 코로나를 형성하는 기적적인 천체 전조 현상입니다."),
-        AstronomicalEvent(5, "구리빛 블러드문 개기월식", "2026-08-28", "월식", "지구 그림자가 달을 완전히 영식하여 밤하늘 보름달이 영롱한 구리빛 혈달로 타오르는 완벽한 월식입니다."),
-        AstronomicalEvent(6, "가을의 전령 오리온자리 유성우", "2026-10-21 ~ 10-22", "유성우", "오리온자리의 삼태성을 기점으로 주황색 유성 꼬리들이 심야 동남 방향을 수놓는 아름다운 연출!"),
-        AstronomicalEvent(7, "쌍둥이자리 은하 대유성우 축제", "2026-12-13 ~ 12-15", "유성우", "추위에 얼어붙은 청정한 겨울 밤하늘 위로 시간당 150개의 은빛 별똥별이 사방으로 소나기처럼 무수히 쏟아지는 극상의 피크입니다.")
-    ))
-
-    fun toggleEventSubscription(eventId: Int) {
-        astronomicalEvents.value = astronomicalEvents.value.map { event ->
-            if (event.id == eventId) {
-                val newStatus = !event.isSubscribed
-                val actionText = if (newStatus) "천문 관측 푸시 알림 예약됨 🔔" else "알림 예약 해제됨 🔕"
-                stargazingSystemNotification(
-                    "📅 특별 천문 일정 예약",
-                    "'${event.title}' ${actionText} (${event.date})"
-                )
-                notificationSentCount.value += 1
-                event.copy(isSubscribed = newStatus)
-            } else {
-                event
-            }
-        }
-    }
-
-    fun triggerEventImmediateAlert(eventId: Int) {
-        val event = astronomicalEvents.value.firstOrNull { event -> event.id == eventId } ?: return
-        val prefix = when(event.type) {
-            "유성우" -> "🌠 [실시간 유성 관측 특보]"
-            "일식" -> "☀️ [실시간 일식 관측 특보]"
-            "월식" -> "🌕 [실시간 월식 관측 특보]"
-            "행성합" -> "🪐 [실시간 행성접근 특보]"
-            else -> "☄️ [실시간 대혜성 접근 경보]"
-        }
-        stargazingSystemNotification(
-            "$prefix ${event.title}",
-            "오늘 밤 (${event.date}) 우주 쇼의 정점이 도래했습니다! 현 관측지의 기상 조건은 쾌청하며 깊은 은하수 식별이 수월합니다. 즉시 정조준해서 눈부신 순간을 맞이해 보세요!"
-        )
-        notificationSentCount.value += 1
-    }
-
-    private fun checkAndNotifyMonthlyAstronomicalEvents() {
-        if (hasNotifiedThisSession) return
-        val calendar = java.util.Calendar.getInstance()
-        val month = calendar.get(java.util.Calendar.MONTH) + 1 // 1-12
-
-        val eventsThisMonth = astronomicalEvents.value.filter {
-            val eventMonth = when (it.id) {
-                1, 2 -> 5
-                3, 4, 5 -> 8
-                6 -> 10
-                7 -> 12
-                else -> 0
-            }
-            eventMonth == month
-        }
-
-        if (eventsThisMonth.isNotEmpty()) {
-            val eventNames = eventsThisMonth.joinToString(", ") { "'${it.title}'" }
-            stargazingSystemNotification(
-                title = "🌌 [이달 (${month}월)의 특급 천체 예경]",
-                message = "이번 달에 ${eventNames} 관측 피크가 찾아옵니다! [프로필·알림] 탭에서 상세 일정 확인 및 알림을 On 하세요."
-            )
-            notificationSentCount.value += 1
-            hasNotifiedThisSession = true
-        }
-    }
-
-    companion object {
-        private var hasNotifiedThisSession = false
+        val sdf = SimpleDateFormat("HH:mm", Locale.KOREAN)
+        return sdf.format(Date())
     }
 }
 
 data class UserProfile(
     val nickname: String,
     val avatar: String, // name key of avatar
-    val title: String // companion status label
+    val title: String
 )
 
+/** A meteor shower peak as shown on the profile tab. */
 data class AstronomicalEvent(
-    val id: Int,
+    val key: String,
     val title: String,
     val date: String,
-    val type: String, // "유성우", "개기일식", "월식", "행성합", "혜성"
+    val type: String,
     val description: String,
+    /** When the reminder fires: 19:00 on the evening before the night closest to the peak. */
+    val reminderMillis: Long,
+    val isThisMonth: Boolean,
     val isSubscribed: Boolean = false
 )

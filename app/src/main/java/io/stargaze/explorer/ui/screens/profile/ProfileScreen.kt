@@ -1,7 +1,17 @@
 package io.stargaze.explorer.ui.screens.profile
 
+import android.Manifest
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
 import android.widget.Toast
-import androidx.compose.animation.*
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -14,19 +24,34 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.stargaze.explorer.ui.screens.community.getAvatarIconResource
-import io.stargaze.explorer.ui.screens.community.getProfileTypeKorean
+import androidx.core.content.ContextCompat
+import io.stargaze.explorer.notify.StargazeNotifier
 import io.stargaze.explorer.ui.theme.*
 import io.stargaze.explorer.ui.viewmodel.MainViewModel
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import kotlin.math.roundToInt
+
+private const val MIN_ALERT_HOUR = 18
+private const val MAX_ALERT_HOUR = 23
+private const val MAX_NICKNAME_LENGTH = 20
+
+// What to do once the notification permission question has been answered.
+private const val ACTION_ENABLE_ALERT = "alert"
+private const val ACTION_SHOW_NOW = "now"
+private const val ACTION_EVENT_PREFIX = "event:"
 
 @Composable
 fun ProfileScreen(
@@ -37,15 +62,68 @@ fun ProfileScreen(
     val profile by viewModel.userProfile.collectAsState()
     val logs by viewModel.allLogs.collectAsState()
     val isAlertOn by viewModel.isAlertEnabled.collectAsState()
-    val alertTime by viewModel.selectedAlertHour.collectAsState()
-    val notificationsSent by viewModel.notificationSentCount.collectAsState()
+    val alertHour by viewModel.selectedAlertHour.collectAsState()
     val currentPlaceName by viewModel.currentLocationName.collectAsState()
-    val weatherData by viewModel.currentWeatherData.collectAsState()
-    val astEvents by viewModel.astronomicalEvents.collectAsState()
+    val events by viewModel.astronomicalEvents.collectAsState()
 
-    var showEditProfile by remember { mutableStateOf(false) }
-    var editNickname by remember { mutableStateOf(profile.nickname) }
-    var editAvatarKey by remember { mutableStateOf(profile.avatar) }
+    var showEditProfile by rememberSaveable { mutableStateOf(false) }
+    var editNickname by rememberSaveable { mutableStateOf("") }
+    var editAvatarKey by rememberSaveable { mutableStateOf("nebula") }
+    var pendingAction by rememberSaveable { mutableStateOf<String?>(null) }
+    var showNotificationSettingsDialog by rememberSaveable { mutableStateOf(false) }
+
+    fun runNotificationAction(action: String) {
+        when {
+            action == ACTION_ENABLE_ALERT -> viewModel.setAlertEnabled(true)
+            action == ACTION_SHOW_NOW -> {
+                val shown = viewModel.notifyCurrentConditions()
+                val text = if (shown) {
+                    "지금 하늘 상태를 알림으로 표시했습니다."
+                } else {
+                    "날씨를 아직 불러오지 못해 알림을 만들지 못했습니다."
+                }
+                Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
+            }
+            action.startsWith(ACTION_EVENT_PREFIX) -> {
+                val scheduled = viewModel.setEventSubscribed(action.removePrefix(ACTION_EVENT_PREFIX), true)
+                if (!scheduled) {
+                    Toast.makeText(context, "알림 시각이 이미 지나 예약하지 못했습니다.", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
+
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { _ ->
+        val action = pendingAction
+        pendingAction = null
+        if (action != null) {
+            if (StargazeNotifier.canPost(context)) {
+                runNotificationAction(action)
+            } else {
+                showNotificationSettingsDialog = true
+            }
+        }
+    }
+
+    // Notifications are asked for at the moment the user turns on something that needs them,
+    // never together with the location request at first launch.
+    fun withNotifications(action: String) {
+        val needsRuntimePermission = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        when {
+            StargazeNotifier.canPost(context) -> runNotificationAction(action)
+            needsRuntimePermission -> {
+                pendingAction = action
+                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+            else -> showNotificationSettingsDialog = true
+        }
+    }
+
+    BackHandler(enabled = showEditProfile) { showEditProfile = false }
 
     Box(
         modifier = modifier
@@ -59,7 +137,6 @@ fun ProfileScreen(
                 .fillMaxSize()
                 .padding(horizontal = 16.dp)
         ) {
-            // Header Title
             item {
                 Column {
                     Text(
@@ -69,14 +146,14 @@ fun ProfileScreen(
                         color = StarWhite
                     )
                     Text(
-                        text = "지구계 성좌 알림 비축 및 회원 프로필 설정",
+                        text = "프로필과 알림 설정은 이 기기에 저장됩니다",
                         style = MaterialTheme.typography.bodySmall,
                         color = TextSecondary
                     )
                 }
             }
 
-            // 1. Interactive USER PROFILE CARD with badges
+            // 1. Profile card with badges computed from the journal
             item {
                 Card(
                     colors = CardDefaults.cardColors(containerColor = CosmicDarkBlue),
@@ -90,7 +167,7 @@ fun ProfileScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
+                            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
                                 Box(
                                     modifier = Modifier
                                         .size(60.dp)
@@ -99,8 +176,8 @@ fun ProfileScreen(
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Icon(
-                                        imageVector = getAvatarIconResource(profile.avatar),
-                                        contentDescription = "User avatar",
+                                        imageVector = avatarIcon(profile.avatar),
+                                        contentDescription = null,
                                         tint = CosmicCyan,
                                         modifier = Modifier.size(36.dp)
                                     )
@@ -122,16 +199,17 @@ fun ProfileScreen(
                                 }
                             }
 
-                            // Social login mock button triggers setup Dialogue!
                             IconButton(
                                 onClick = {
                                     editNickname = profile.nickname
                                     editAvatarKey = profile.avatar
                                     showEditProfile = true
                                 },
-                                modifier = Modifier.background(CosmicSlate, CircleShape)
+                                modifier = Modifier
+                                    .background(CosmicSlate, CircleShape)
+                                    .testTag("edit_profile_button")
                             ) {
-                                Icon(Icons.Default.Edit, contentDescription = "Edit Profile", tint = StarWhite, modifier = Modifier.size(18.dp))
+                                Icon(Icons.Default.Edit, contentDescription = "프로필 편집", tint = StarWhite, modifier = Modifier.size(18.dp))
                             }
                         }
 
@@ -139,10 +217,9 @@ fun ProfileScreen(
                         HorizontalDivider(color = Color(0x0aFFFFFF))
                         Spacer(modifier = Modifier.height(12.dp))
 
-                        // BADGE ACHIEVEMENTS SECTION (Dynamically computed from Room data counts!)
                         val loggedCount = logs.size
                         Text(
-                            text = "나의 관측 탐사 업적 🎖️",
+                            text = "나의 관측 기록 배지",
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
                             color = StarlightGold
@@ -152,22 +229,19 @@ fun ProfileScreen(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            // Badge 1: Starter
                             BadgeTag(
-                                title = "첫 관측 개시 💫",
+                                title = "첫 관측 기록",
                                 isUnlocked = loggedCount > 0,
                                 modifier = Modifier.weight(1f)
                             )
-                            // Badge 2: Collector
                             BadgeTag(
-                                title = "은하수 탐색꾼 🏆",
+                                title = "기록 3개",
                                 isUnlocked = loggedCount >= 3,
                                 modifier = Modifier.weight(1f)
                             )
-                            // Badge 3: Master (has local Anbandegi log)
                             val hasAnbandegiLog = logs.any { it.location.contains("안반데기") || it.location.contains("강릉") }
                             BadgeTag(
-                                title = "안반개척자 🏔️",
+                                title = "안반데기 관측",
                                 isUnlocked = hasAnbandegiLog,
                                 modifier = Modifier.weight(1f)
                             )
@@ -176,7 +250,7 @@ fun ProfileScreen(
                 }
             }
 
-            // 2. LOCATION-BASED PUSH NOTIFICATION CONSOLE
+            // 2. Nightly clear-sky reminder (WorkManager)
             item {
                 Card(
                     colors = CardDefaults.cardColors(containerColor = CosmicDarkBlue),
@@ -186,13 +260,15 @@ fun ProfileScreen(
                 ) {
                     Column(modifier = Modifier.padding(18.dp)) {
                         Text(
-                            text = "위치 기반 관측 푸시 알림 설정",
+                            text = "맑은 밤 알림",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = CosmicCyan
                         )
                         Text(
-                            text = "관측 예정 장소의 기상/구름 상태를 실시간 감지하여 알림을 전달합니다.",
+                            text = "켜 두면 매일 정한 시각 무렵에 마지막으로 본 위치의 구름량을 Open-Meteo에서 확인하고, " +
+                                "구름이 30% 이하일 때만 알림을 보냅니다. 기기 절전 상태에 따라 늦어질 수 있고, " +
+                                "인터넷이 없거나 날씨를 받지 못한 날은 보내지 않습니다.",
                             fontSize = 11.sp,
                             color = TextSecondary,
                             lineHeight = 16.sp
@@ -204,103 +280,60 @@ fun ProfileScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Column {
-                                Text("별자리 관측 시간 알림 설정", fontSize = 14.sp, color = StarWhite, fontWeight = FontWeight.Bold)
-                                Text("현 위치: $currentPlaceName", fontSize = 11.sp, color = TextSecondary)
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text("맑은 밤에 알림 받기", fontSize = 14.sp, color = StarWhite, fontWeight = FontWeight.Bold)
+                                Text("확인할 위치: $currentPlaceName", fontSize = 11.sp, color = TextSecondary)
                             }
                             Switch(
-                                checked = isArOn(isAlertOn),
-                                onCheckedChange = { viewModel.isAlertEnabled.value = it },
-                                colors = SwitchDefaults.colors(checkedThumbColor = CosmicCyan, checkedTrackColor = CosmicSlate)
+                                checked = isAlertOn,
+                                onCheckedChange = { wantOn ->
+                                    if (wantOn) withNotifications(ACTION_ENABLE_ALERT) else viewModel.setAlertEnabled(false)
+                                },
+                                colors = SwitchDefaults.colors(checkedThumbColor = CosmicCyan, checkedTrackColor = CosmicSlate),
+                                modifier = Modifier.testTag("night_alert_switch")
                             )
                         }
 
-                        // Notification alert hour config dropdown / slider
                         AnimatedVisibility(visible = isAlertOn) {
                             Column(modifier = Modifier.padding(top = 16.dp)) {
+                                val savedHour = alertHour.coerceIn(MIN_ALERT_HOUR, MAX_ALERT_HOUR)
+                                // The schedule is rebuilt once when the thumb is released, not on every tick.
+                                var sliderHour by remember(savedHour) { mutableStateOf(savedHour.toFloat()) }
                                 Text(
-                                    text = "알림 송신 목표 시간대: 매일 밤 $alertTime 시 정각",
+                                    text = "확인 시각: 매일 ${sliderHour.roundToInt()}시 무렵",
                                     fontSize = 12.sp,
                                     color = TextPrimary,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Slider(
-                                    value = alertTime.toFloat(),
-                                    onValueChange = { viewModel.selectedAlertHour.value = it.toInt() },
-                                    valueRange = 18f..24f,
-                                    steps = 5,
-                                    colors = SliderDefaults.colors(thumbColor = CosmicCyan, activeTrackColor = CosmicCyan)
+                                    value = sliderHour,
+                                    onValueChange = { sliderHour = it },
+                                    onValueChangeFinished = { viewModel.setAlertHour(sliderHour.roundToInt()) },
+                                    valueRange = MIN_ALERT_HOUR.toFloat()..MAX_ALERT_HOUR.toFloat(),
+                                    steps = MAX_ALERT_HOUR - MIN_ALERT_HOUR - 1,
+                                    colors = SliderDefaults.colors(thumbColor = CosmicCyan, activeTrackColor = CosmicCyan),
+                                    modifier = Modifier.testTag("night_alert_hour_slider")
                                 )
-
-                                HorizontalDivider(color = Color(0x0aFFFFFF), modifier = Modifier.padding(vertical = 12.dp))
-                                
-                                // Dispatch periodic reminders simulate choices
-                                Text("푸시 감지 수신 주기", fontSize = 12.sp, color = StarlightGold, fontWeight = FontWeight.Bold)
-                                Spacer(modifier = Modifier.height(6.dp))
-                                val cycleOptions = listOf("주말 밤 한정 ⏰", "맑음 조건 감지시 🌌", "매일 밤 10시 🔔")
-                                var selectedCycle by remember { mutableStateOf("맑음 조건 감지시 🌌") }
-                                Row(
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                    modifier = Modifier.fillMaxWidth()
-                                ) {
-                                    cycleOptions.forEach { cycle ->
-                                        FilterChip(
-                                            selected = selectedCycle == cycle,
-                                            onClick = { selectedCycle = cycle },
-                                            label = { Text(cycle, fontSize = 10.sp) },
-                                            colors = FilterChipDefaults.filterChipColors(
-                                                selectedContainerColor = CosmicCyan,
-                                                selectedLabelColor = DeepSpaceBlack,
-                                                labelColor = StarWhite
-                                            ),
-                                            modifier = Modifier.weight(1f)
-                                        )
-                                    }
-                                }
                             }
                         }
 
-                        // REAL TIME DEVICE NOTIFICATION SIMULATOR IN THE ANDROID DRAWER!
-                        Spacer(modifier = Modifier.height(20.dp))
-                        Button(
-                            onClick = {
-                                // Do not invent a cloud cover when the weather request failed.
-                                val bodyTxt = weatherData?.cloudCover?.toInt()?.let { clouds ->
-                                    val suitability = if (clouds < 30) "최상! ✨" else "보통 ⭐️"
-                                    "[$currentPlaceName] 구름량 현재 $clouds%로 관측 적합도 $suitability 빨리 나가 별자리를 점검해보세요!"
-                                } ?: "[$currentPlaceName] 기상 정보를 불러오지 못해 구름량을 알 수 없습니다. 하늘 상태를 직접 확인해 보세요!"
-                                
-                                viewModel.testStargazingAlert(
-                                    title = "🌌 Stargazer 실시간 관측 적합 알림!",
-                                    message = bodyTxt
-                                )
-                                Toast.makeText(context, "실시간 위치 기반 푸시 알림이 상단 알림창으로 발송되었습니다!", Toast.LENGTH_LONG).show()
-                            },
-                            colors = ButtonDefaults.buttonColors(containerColor = CosmicCyan),
-                            modifier = Modifier.fillMaxWidth().testTag("push_alert_test_button"),
+                        Spacer(modifier = Modifier.height(12.dp))
+                        OutlinedButton(
+                            onClick = { withNotifications(ACTION_SHOW_NOW) },
+                            border = BorderStroke(1.dp, CosmicCyan.copy(alpha = 0.4f)),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = CosmicCyan),
+                            modifier = Modifier.fillMaxWidth().testTag("show_conditions_now_button"),
                             shape = RoundedCornerShape(12.dp)
                         ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Default.NotificationsActive, contentDescription = "Alert Trigger", tint = DeepSpaceBlack)
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text("실시간 관측 알림 테스트 발송 🔔", color = DeepSpaceBlack, fontWeight = FontWeight.Bold)
-                            }
-                        }
-                        
-                        if (notificationsSent > 0) {
-                            Spacer(modifier = Modifier.height(6.dp))
-                            Text(
-                                text = "💡 총 ${notificationsSent}회의 테스트 강제 푸시 알림이 상단 표시줄에 연동 완료되었습니다.",
-                                fontSize = 10.sp,
-                                color = TextSecondary,
-                                modifier = Modifier.align(Alignment.CenterHorizontally)
-                            )
+                            Icon(Icons.Default.NotificationsActive, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text("지금 하늘 상태를 알림으로 보기", fontWeight = FontWeight.Bold)
                         }
                     }
                 }
             }
 
-            // 3. SPECIAL CELESTIAL EVENTS & NOTIFICATION SUBSCRIPTIONS (MANDATORY LOCAL EXPERT)
+            // 3. Upcoming meteor shower peaks with a reminder on the evening before
             item {
                 Card(
                     colors = CardDefaults.cardColors(containerColor = CosmicDarkBlue),
@@ -310,13 +343,14 @@ fun ProfileScreen(
                 ) {
                     Column(modifier = Modifier.padding(18.dp)) {
                         Text(
-                            text = "☄️ 특별 천문 예경 & 희귀 우주 쇼 예약",
+                            text = "다가오는 유성우",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = StarlightGold
                         )
                         Text(
-                            text = "유성우 극대기, 일식, 월식 등 일생에 몇 번 없는 특별한 우주 천격 이벤트를 연동하여 미리 푸시 알림을 예약하세요.",
+                            text = "주요 유성우 7개의 앞으로 1년 극대 시각입니다. 국제유성기구(IMO) 유성우 달력의 태양황경 값으로 " +
+                                "기기에서 계산한 예측이며, 실제 극대는 몇 시간씩 다를 수 있습니다. 일식·월식 같은 다른 천문 현상은 다루지 않습니다.",
                             fontSize = 11.sp,
                             color = TextSecondary,
                             lineHeight = 16.sp
@@ -324,7 +358,9 @@ fun ProfileScreen(
 
                         Spacer(modifier = Modifier.height(16.dp))
 
-                        astEvents.forEach { event ->
+                        val reminderFormat = remember { SimpleDateFormat("M월 d일 H시", Locale.KOREAN) }
+                        events.forEach { event ->
+                            val reminderPassed = event.reminderMillis <= System.currentTimeMillis()
                             Card(
                                 colors = CardDefaults.cardColors(containerColor = CosmicSlate),
                                 modifier = Modifier
@@ -333,67 +369,36 @@ fun ProfileScreen(
                                     .border(1.dp, if (event.isSubscribed) CosmicCyan.copy(alpha = 0.3f) else Color.Transparent, RoundedCornerShape(12.dp))
                             ) {
                                 Column(modifier = Modifier.padding(12.dp)) {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Text(
+                                            text = event.title,
+                                            fontSize = 13.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = StarWhite
+                                        )
+                                        if (event.isThisMonth) {
+                                            Spacer(modifier = Modifier.width(6.dp))
                                             Surface(
-                                                color = when (event.type) {
-                                                    "유성우" -> Color(0xFF2E1A47)
-                                                    "월식" -> Color(0xFF4C1515)
-                                                    "일식" -> Color(0xFF5A3010)
-                                                    "행성합" -> Color(0xFF133F3F)
-                                                    else -> Color(0xFF1B325F)
-                                                },
-                                                shape = RoundedCornerShape(6.dp),
-                                                modifier = Modifier.padding(end = 8.dp)
+                                                color = CosmicCyan.copy(alpha = 0.2f),
+                                                shape = RoundedCornerShape(4.dp),
+                                                border = BorderStroke(0.5.dp, CosmicCyan.copy(alpha = 0.6f))
                                             ) {
                                                 Text(
-                                                    text = event.type,
+                                                    text = "이번 달",
                                                     fontSize = 9.sp,
                                                     fontWeight = FontWeight.Bold,
-                                                    color = when (event.type) {
-                                                        "유성우" -> CosmicCyan
-                                                        "월식" -> Color(0xFFFF6B6B)
-                                                        "일식" -> Color(0xFFFFB84D)
-                                                        "행성합" -> CosmicCyan
-                                                        else -> StarWhite
-                                                    },
-                                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                                    color = CosmicCyan,
+                                                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
                                                 )
                                             }
-                                            Text(
-                                                text = event.title,
-                                                fontSize = 13.sp,
-                                                fontWeight = FontWeight.Bold,
-                                                color = StarWhite
-                                            )
-                                            if (event.id == 1 || event.id == 2) {
-                                                Spacer(modifier = Modifier.width(4.dp))
-                                                Surface(
-                                                    color = CosmicCyan.copy(alpha = 0.2f),
-                                                    shape = RoundedCornerShape(4.dp),
-                                                    border = BorderStroke(0.5.dp, CosmicCyan.copy(alpha = 0.6f))
-                                                ) {
-                                                    Text(
-                                                        text = "🔥 이달의 우주쇼!",
-                                                        fontSize = 8.sp,
-                                                        fontWeight = FontWeight.Bold,
-                                                        color = CosmicCyan,
-                                                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
-                                                    )
-                                                }
-                                            }
                                         }
-                                        Text(
-                                            text = event.date,
-                                            fontSize = 10.sp,
-                                            color = CosmicCyan,
-                                            fontWeight = FontWeight.Bold
-                                        )
                                     }
+                                    Text(
+                                        text = event.date,
+                                        fontSize = 11.sp,
+                                        color = CosmicCyan,
+                                        fontWeight = FontWeight.Bold
+                                    )
 
                                     Spacer(modifier = Modifier.height(6.dp))
                                     Text(
@@ -404,60 +409,39 @@ fun ProfileScreen(
                                     )
 
                                     Spacer(modifier = Modifier.height(10.dp))
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    Button(
+                                        onClick = {
+                                            if (event.isSubscribed) {
+                                                viewModel.setEventSubscribed(event.key, false)
+                                            } else {
+                                                withNotifications(ACTION_EVENT_PREFIX + event.key)
+                                            }
+                                        },
+                                        enabled = event.isSubscribed || !reminderPassed,
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = if (event.isSubscribed) Color(0xFF135A3F) else Color(0x15FFFFFF),
+                                            contentColor = if (event.isSubscribed) StarWhite else CosmicCyan
+                                        ),
+                                        shape = RoundedCornerShape(8.dp),
+                                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                                        modifier = Modifier.fillMaxWidth().heightIn(min = 40.dp).testTag("event_reminder_button")
                                     ) {
-                                        // Subscribe Toggle Button
-                                        Button(
-                                            onClick = { viewModel.toggleEventSubscription(event.id) },
-                                            colors = ButtonDefaults.buttonColors(
-                                                containerColor = if (event.isSubscribed) Color(0xFF135A3F) else Color(0x15FFFFFF),
-                                                contentColor = if (event.isSubscribed) StarWhite else CosmicCyan
-                                            ),
-                                            shape = RoundedCornerShape(8.dp),
-                                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-                                            modifier = Modifier.weight(1f).height(34.dp)
-                                        ) {
-                                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                                Icon(
-                                                    imageVector = if (event.isSubscribed) Icons.Default.CheckCircle else Icons.Default.AddAlert,
-                                                    contentDescription = "Subscribe icon",
-                                                    modifier = Modifier.size(13.dp)
-                                                )
-                                                Spacer(modifier = Modifier.width(4.dp))
-                                                Text(
-                                                    text = if (event.isSubscribed) "예약 완료 🟢" else "알림 예약 🔔",
-                                                    fontSize = 10.sp,
-                                                    fontWeight = FontWeight.Bold
-                                                )
-                                            }
-                                        }
-
-                                        // Test Push Trigger Button
-                                        OutlinedButton(
-                                            onClick = { viewModel.triggerEventImmediateAlert(event.id) },
-                                            border = BorderStroke(1.dp, CosmicCyan.copy(alpha = 0.4f)),
-                                            shape = RoundedCornerShape(8.dp),
-                                            colors = ButtonDefaults.outlinedButtonColors(contentColor = CosmicCyan),
-                                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-                                            modifier = Modifier.weight(1f).height(34.dp)
-                                        ) {
-                                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                                Icon(
-                                                    imageVector = Icons.Default.Send,
-                                                    contentDescription = "Immediate Release Send icon",
-                                                    tint = CosmicCyan,
-                                                    modifier = Modifier.size(12.dp)
-                                                )
-                                                Spacer(modifier = Modifier.width(4.dp))
-                                                Text(
-                                                    text = "체험 푸시 ⚡️",
-                                                    fontSize = 10.sp,
-                                                    fontWeight = FontWeight.Bold
-                                                )
-                                            }
-                                        }
+                                        Icon(
+                                            imageVector = if (event.isSubscribed) Icons.Default.CheckCircle else Icons.Default.AddAlert,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(14.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(6.dp))
+                                        val reminderText = reminderFormat.format(Date(event.reminderMillis))
+                                        Text(
+                                            text = when {
+                                                event.isSubscribed -> "$reminderText 알림 예약됨 · 눌러서 취소"
+                                                reminderPassed -> "알림 시각이 지났습니다"
+                                                else -> "$reminderText 알림 받기"
+                                            },
+                                            fontSize = 11.sp,
+                                            fontWeight = FontWeight.Bold
+                                        )
                                     }
                                 }
                             }
@@ -467,7 +451,7 @@ fun ProfileScreen(
             }
         }
 
-        // 3. EDIT PROFILE DIALOG OVERLAY (Social mock logins!)
+        // Edit profile overlay
         if (showEditProfile) {
             Box(
                 modifier = Modifier
@@ -482,6 +466,7 @@ fun ProfileScreen(
                         .fillMaxWidth()
                         .align(Alignment.Center)
                         .padding(24.dp)
+                        .imePadding()
                         .clickable(enabled = false) {}
                 ) {
                     Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -490,31 +475,30 @@ fun ProfileScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("소셜 로그인 및 프로필 편집 👤", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = StarWhite)
+                            Text("프로필 편집", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = StarWhite)
                             IconButton(onClick = { showEditProfile = false }) {
-                                Icon(Icons.Default.Close, contentDescription = "Close", tint = StarWhite)
+                                Icon(Icons.Default.Close, contentDescription = "닫기", tint = StarWhite)
                             }
                         }
 
-                        // Nickname field
                         Column {
-                            Text("모험가 닉네임 입력", fontSize = 12.sp, color = TextSecondary)
+                            Text("닉네임", fontSize = 12.sp, color = TextSecondary)
                             Spacer(modifier = Modifier.height(6.dp))
                             OutlinedTextField(
                                 value = editNickname,
-                                onValueChange = { editNickname = it },
+                                onValueChange = { editNickname = it.take(MAX_NICKNAME_LENGTH) },
+                                singleLine = true,
                                 colors = OutlinedTextFieldDefaults.colors(focusedTextColor = StarWhite, unfocusedTextColor = StarWhite),
                                 modifier = Modifier.fillMaxWidth().testTag("profile_nickname_field")
                             )
                         }
 
-                        // Avatar switcher
                         Column {
-                            Text("천문학 프로필 등급 전리품", fontSize = 12.sp, color = TextSecondary)
+                            Text("프로필 아이콘", fontSize = 12.sp, color = TextSecondary)
                             Spacer(modifier = Modifier.height(6.dp))
-                            val avOptions = listOf("nebula" to "성운 지휘자", "comet" to "혜성 추적자", "supernova" to "초신성 대가")
+                            val avatarOptions = listOf("nebula" to "성운", "comet" to "혜성", "supernova" to "초신성")
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                avOptions.forEach { (avatar, text) ->
+                                avatarOptions.forEach { (avatar, text) ->
                                     Box(
                                         modifier = Modifier
                                             .weight(1f)
@@ -526,40 +510,87 @@ fun ProfileScreen(
                                     ) {
                                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                             Icon(
-                                                imageVector = getAvatarIconResource(avatar),
-                                                contentDescription = text,
+                                                imageVector = avatarIcon(avatar),
+                                                contentDescription = null,
                                                 tint = if (editAvatarKey == avatar) DeepSpaceBlack else StarWhite,
                                                 modifier = Modifier.size(24.dp)
                                             )
                                             Spacer(modifier = Modifier.height(2.dp))
-                                            Text(text, fontSize = 8.sp, color = if (editAvatarKey == avatar) DeepSpaceBlack else StarWhite, fontWeight = FontWeight.Bold)
+                                            Text(text, fontSize = 11.sp, color = if (editAvatarKey == avatar) DeepSpaceBlack else StarWhite, fontWeight = FontWeight.Bold)
                                         }
                                     }
                                 }
                             }
                         }
 
-                        Spacer(modifier = Modifier.height(12.dp))
+                        Text(
+                            text = "로그인이나 계정은 없습니다. 닉네임은 이 기기에만 저장되어 내 관측 기록과 명소 후기에 표시됩니다.",
+                            fontSize = 11.sp,
+                            color = TextSecondary,
+                            lineHeight = 16.sp
+                        )
+
                         Button(
                             onClick = {
                                 if (editNickname.trim().isEmpty()) {
-                                    Toast.makeText(context, "사용하실 닉네임을 입력하세요!", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, "닉네임을 입력해 주세요.", Toast.LENGTH_SHORT).show()
                                     return@Button
                                 }
-                                viewModel.handleSocialLogin(editNickname, editAvatarKey)
-                                Toast.makeText(context, "성공적으로 프로필이 동기화 되었습니다!", Toast.LENGTH_SHORT).show()
+                                viewModel.saveProfile(editNickname, editAvatarKey)
                                 showEditProfile = false
                             },
                             colors = ButtonDefaults.buttonColors(containerColor = CosmicCyan),
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth().testTag("save_profile_button"),
                             shape = RoundedCornerShape(12.dp)
                         ) {
-                            Text("동기화 로그인 완료", color = DeepSpaceBlack, fontWeight = FontWeight.Bold)
+                            Text("저장", color = DeepSpaceBlack, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
             }
         }
+    }
+
+    if (showNotificationSettingsDialog) {
+        AlertDialog(
+            onDismissRequest = { showNotificationSettingsDialog = false },
+            containerColor = CosmicDarkBlue,
+            title = { Text("알림이 꺼져 있습니다", color = StarWhite, fontWeight = FontWeight.Bold) },
+            text = {
+                Text(
+                    "이 앱의 알림 권한이 없어 알림을 켜지 못했습니다. 알림 설정에서 허용한 뒤 다시 시도해 주세요.",
+                    color = TextPrimary
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    showNotificationSettingsDialog = false
+                    openNotificationSettings(context)
+                }) { Text("알림 설정 열기", color = CosmicCyan) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showNotificationSettingsDialog = false }) { Text("닫기", color = TextSecondary) }
+            }
+        )
+    }
+}
+
+private fun openNotificationSettings(context: Context) {
+    val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+            .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+    } else {
+        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
+    }
+    context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+}
+
+private fun avatarIcon(avatar: String): ImageVector {
+    return when (avatar) {
+        "comet" -> Icons.Default.TravelExplore
+        "nebula" -> Icons.Default.SettingsBrightness
+        "supernova" -> Icons.Default.BlurCircular
+        else -> Icons.Default.TagFaces
     }
 }
 
@@ -588,13 +619,11 @@ fun BadgeTag(
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = if (isUnlocked) "달성함 ✨" else "미달성 🔒",
-                fontSize = 8.sp,
+                text = if (isUnlocked) "달성" else "미달성",
+                fontSize = 9.sp,
                 fontWeight = FontWeight.Bold,
                 color = if (isUnlocked) CosmicCyan else TextSecondary
             )
         }
     }
 }
-
-fun isArOn(b: Boolean): Boolean = b

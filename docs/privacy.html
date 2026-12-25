@@ -113,47 +113,87 @@
     <!-- KOREAN POLICY -->
     <div id="policy-ko">
       <h1>개인정보 처리방침</h1>
-      <p>본 개인정보 처리방침은 '별자리 탐험 (Stargaze Explorer)'(이하 '본 앱')을 이용하시는 사용자분들의 개인정보 보호 및 권리를 준수하기 위해 작성되었습니다.</p>
+      <p>'별자리 탐험 (Stargaze Explorer)'(이하 '앱')이 어떤 정보를 다루고 어디로 보내는지 설명합니다. 최종 수정일: 2026년 12월 26일 (앱 버전 1.3 기준)</p>
 
-      <h2>1. 개인정보의 수집 및 이용 목적</h2>
-      <p>본 앱은 기본적으로 사용자의 민감한 개인식별 정보를 서버에 강제 수집하거나 저장하지 않는 <strong>로컬 우선(Local-First)</strong> 애플리케이션입니다.</p>
+      <h2>1. 요약</h2>
       <ul>
-        <li><strong>카메라 권한 (Camera Permission)</strong>: 실시간 AR 별자리 천도 기능 구동을 위해서만 사용되며, 카메라 화면을 녹화하거나 외부 서버로 절대 송신하지 않습니다.</li>
-        <li><strong>위치 권한 (Location Permission)</strong>: 사용자의 현재 GPS 위치를 감지하여 해당 관측지의 구름/기상 지표를 실시간 Open API(Open-Meteo)에서 호출하기 위한 정밀 좌표 계산용으로만 활용되며, 서버에 기록을 유출하지 않습니다.</li>
-        <li><strong>기록 데이터 (Room DB)</strong>: 사용자가 직접 작성하는 관측 로그 및 사진(또는 우주 실루엣)은 오직 사용자의 단말기 내부 Room 데이터베이스에만 안전하게 암호화 보존됩니다.</li>
+        <li>계정, 로그인, 개발자 서버가 없습니다. 개발자는 사용자의 데이터를 받지 않습니다.</li>
+        <li>관측 일기, 사진, 명소 후기, 프로필, 알림 설정은 기기의 앱 저장 공간에만 저장됩니다.</li>
+        <li>날씨를 불러올 때 대략적인 위치(소수 둘째 자리로 반올림한 좌표, 약 1km 단위)가 날씨 서비스 Open-Meteo로 전송됩니다.</li>
+        <li>광고 SDK와 사용 분석 SDK를 넣지 않았습니다.</li>
       </ul>
 
-      <h2>2. 개인정보의 제공 및 위탁</h2>
-      <p>본 앱은 어떠한 경우에도 사용자의 사전 동의 없이 개인정보를 제3자에게 임의로 제공하거나 위탁하지 않습니다.</p>
+      <h2>2. 권한과 쓰임</h2>
+      <ul>
+        <li><strong>위치 (정확한 위치 또는 대략적인 위치)</strong>: 현재 위치의 날씨와 지명을 보여 주는 데 씁니다. 위치는 앱을 열어 둔 동안에만 가져오며, 백그라운드에서 위치를 추적하지 않습니다. 권한을 거부해도 앱에 담긴 관측 명소를 골라 날씨를 볼 수 있습니다.</li>
+        <li><strong>카메라</strong>: (1) 별자리 그림 화면의 배경으로 카메라 화면을 보여 줄 때, (2) 관측 일기에 넣을 사진을 찍을 때 씁니다. 배경용 카메라 화면은 저장하거나 전송하지 않습니다. 찍은 사진은 기기의 앱 저장 공간에 저장됩니다.</li>
+        <li><strong>알림</strong>: 사용자가 켠 '맑은 밤 알림'과 '유성우 알림'을 표시하는 데 씁니다. 알림을 켤 때 권한을 요청합니다.</li>
+        <li><strong>사진 고르기</strong>: 시스템 사진 선택 도구로 사용자가 고른 사진 한 장만 앱 저장 공간으로 복사합니다. 사진 보관함 전체에 접근하는 권한은 쓰지 않습니다.</li>
+      </ul>
 
-      <h2>3. 쿠키 및 광고 식별자 정책</h2>
-      <p>본 앱은 어떠한 외부 타겟팅 광고 SDK(AdMob 등)나 사용자 추적 분석기(Firebase Analytics 등)도 장착하지 않은 순수 유틸리티 환경을 보장합니다.</p>
+      <h2>3. 외부로 전송되는 정보</h2>
+      <ul>
+        <li><strong>Open-Meteo (api.open-meteo.com)</strong>: 구름량·기온·습도를 받기 위해 반올림한 위도·경도를 HTTPS로 보냅니다. 요청 과정에서 기기의 IP 주소가 Open-Meteo에 노출됩니다. '맑은 밤 알림'을 켜면 앱을 열지 않아도 하루 한 번 정한 시각 무렵에, 마지막으로 본 위치(기기에 저장된 좌표)로 같은 요청을 보냅니다. 이때 위치를 새로 측정하지는 않습니다.</li>
+        <li><strong>Google Play 서비스 위치 기능과 기기의 지오코더</strong>: 현재 위치를 얻고 좌표를 지명으로 바꾸는 데 기기의 위치 서비스를 씁니다. 지명 변환 과정에서 좌표가 기기의 위치 서비스 제공자(대부분 Google)에 전달될 수 있습니다.</li>
+        <li>이 밖에 일기 내용, 사진, 후기, 닉네임은 어디로도 전송하지 않습니다. 생성형 AI 서비스도 호출하지 않습니다.</li>
+      </ul>
 
-      <h2>4. 개인정보의 안전성 확보 조치</h2>
-      <p>사용자의 모든 데이터는 로컬 저장공간에 격리 보관되며, 사용자가 자발적으로 파일 백업이나 동기화 행위를 진행하기 전에는 안전하게 기기 샌드박스 내에서 보호됩니다.</p>
+      <h2>4. 기기에 저장되는 정보와 보관</h2>
+      <ul>
+        <li>관측 일기(별자리, 장소, 메모, 별점, 날짜)와 명소 후기: 앱 내부 데이터베이스</li>
+        <li>일기 사진: 앱 내부 저장 공간의 파일</li>
+        <li>닉네임, 프로필 아이콘, 알림 설정, 마지막으로 본 위치의 좌표와 지명: 앱 내부 설정 파일</li>
+      </ul>
+      <p>이 데이터는 Android가 앱마다 분리해 두는 저장 공간에 있으며, 앱이 따로 암호화하지는 않습니다. Google 클라우드 백업 대상에서 제외해 두었습니다. 기기를 바꾸면서 기기 간 직접 전송을 하는 경우에는 Android 설정에 따라 옮겨질 수 있습니다.</p>
+
+      <h2>5. 삭제</h2>
+      <p>일기는 앱에서 한 건씩 삭제할 수 있고, 삭제하면 첨부한 사진 파일도 함께 지워집니다. Android 설정에서 앱 데이터를 지우거나 앱을 삭제하면 기기에 저장된 모든 데이터가 지워집니다. 개발자가 보관하는 데이터가 없으므로 따로 삭제를 요청할 대상은 없습니다.</p>
+
+      <h2>6. 문의</h2>
+      <p>pedaiah85@gmail.com</p>
     </div>
 
     <!-- ENGLISH POLICY -->
     <div id="policy-en" style="display: none;">
       <h1>Privacy Policy</h1>
-      <p>This Privacy Policy explains how 'Stargaze Explorer' (referred to as 'the App') protects and respects the privacy of its users.</p>
+      <p>This policy explains what 'Stargaze Explorer' (the "App") handles and where it sends it. Last updated: 26 December 2026 (app version 1.3).</p>
 
-      <h2>1. Collection and Use of Personal Information</h2>
-      <p>The App is a <strong>Local-First</strong> utility and does not store or collect sensitive personally identifiable information (PII) on remote servers.</p>
+      <h2>1. Summary</h2>
       <ul>
-        <li><strong>Camera Permission</strong>: Used exclusively to render the real-time AR star map overlay. The camera stream is processed entirely on the local device and is never recorded or transmitted to any server.</li>
-        <li><strong>Location Permission</strong>: Utilized dynamically to fetch live stargazing weather (clouds, temperature, humidity) for your current observation spot from open-source weather APIs (Open-Meteo). Your coordinate history is never tracked or logged remotely.</li>
-        <li><strong>Local Logs (Room DB)</strong>: Your custom observation journals, starlight reviews, and capture representations are persisted entirely in your device's isolated local storage.</li>
+        <li>There is no account, no sign-in and no developer server. The developer does not receive your data.</li>
+        <li>Journal entries, photos, notes on stargazing spots, your profile and reminder settings are stored only in the App's storage on your device.</li>
+        <li>To load the weather, an approximate location (coordinates rounded to two decimals, about 1 km) is sent to the weather service Open-Meteo.</li>
+        <li>The App contains no advertising SDK and no analytics SDK.</li>
       </ul>
 
-      <h2>2. Third-Party Sharing</h2>
-      <p>We do not share, sell, or lease any of your private or local data to third-party organizations.</p>
+      <h2>2. Permissions</h2>
+      <ul>
+        <li><strong>Location (precise or approximate)</strong>: used to show the weather and place name for where you are. Location is read only while the App is open; there is no background location tracking. If you decline, you can still pick one of the built-in spots.</li>
+        <li><strong>Camera</strong>: used (1) to show the camera picture behind the constellation chart and (2) to take a photo for a journal entry. The backdrop picture is not saved or transmitted. Photos you take are saved in the App's storage on the device.</li>
+        <li><strong>Notifications</strong>: used to show the clear-night reminder and meteor shower reminders that you switch on. The permission is requested when you switch one on.</li>
+        <li><strong>Picking a photo</strong>: the system photo picker hands the App only the single photo you choose, which is copied into the App's storage. The App does not request access to your photo library.</li>
+      </ul>
 
-      <h2>3. Cookies and Advertising Identifiers</h2>
-      <p>The App is completely ad-free and tracker-free. We do not incorporate any advertising SDKs (e.g., AdMob) or tracking suites (e.g., Firebase Analytics).</p>
+      <h2>3. Information sent off the device</h2>
+      <ul>
+        <li><strong>Open-Meteo (api.open-meteo.com)</strong>: rounded latitude and longitude are sent over HTTPS to get cloud cover, temperature and humidity. Your IP address is visible to Open-Meteo as part of the request. If you switch on the clear-night reminder, the same request is made about once a day around the hour you chose, even when the App is closed, using the last location shown in the App (stored on the device). The location is not measured again for this.</li>
+        <li><strong>Google Play services location and the device geocoder</strong>: the device's location service is used to obtain your position and to turn coordinates into a place name. Coordinates may be passed to the provider of that service (usually Google) for the place-name lookup.</li>
+        <li>Nothing else is transmitted: not your journal text, photos, notes or nickname. The App does not call any generative AI service.</li>
+      </ul>
 
-      <h2>4. Data Protection Measures</h2>
-      <p>All created logs and journals are securely stored within the local application sandbox. You retain full ownership and absolute control over your stargazing archives.</p>
+      <h2>4. Information stored on the device</h2>
+      <ul>
+        <li>Journal entries (constellation, place, notes, rating, date) and spot notes: the App's internal database</li>
+        <li>Journal photos: files in the App's internal storage</li>
+        <li>Nickname, profile icon, reminder settings, and the coordinates and name of the last location shown: the App's internal settings file</li>
+      </ul>
+      <p>This data sits in the per-app storage area that Android keeps separate for each app. The App does not add its own encryption. It is excluded from Google cloud backup. A direct device-to-device transfer when you set up a new phone may still copy it, depending on your Android settings.</p>
+
+      <h2>5. Deletion</h2>
+      <p>Journal entries can be deleted one by one in the App, which also deletes the attached photo file. Clearing the App's data in Android settings or uninstalling the App removes everything stored on the device. Because the developer holds no data, there is nothing further to request deletion of.</p>
+
+      <h2>6. Contact</h2>
+      <p>pedaiah85@gmail.com</p>
     </div>
 
     <div class="footer">
