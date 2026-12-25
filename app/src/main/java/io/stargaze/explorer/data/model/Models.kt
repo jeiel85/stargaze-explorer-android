@@ -38,8 +38,8 @@ data class ObservationLog(
     val notes: String,
     val rating: Float, // 1.0 to 5.0 scale
     val weather: String, // e.g., "맑음", "구름조금", "안개"
-    val photoUri: String?, // local path or simulated URI
-    val isSynced: Boolean = false, // simulated offline-sync flag
+    val photoUri: String?, // file name inside files/journal_photos (see JournalPhotoStore); older rows may hold a stock-picture key
+    val isSynced: Boolean = false, // unused: there is no sync. Kept so the schema version does not change
     val observerName: String = "Stargazer",
     val timestamp: Long = System.currentTimeMillis()
 )
