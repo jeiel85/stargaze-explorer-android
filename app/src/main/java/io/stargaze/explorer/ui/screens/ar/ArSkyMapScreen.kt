@@ -1,19 +1,26 @@
 package io.stargaze.explorer.ui.screens.ar
 
 import android.Manifest
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -28,16 +35,26 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.stargaze.explorer.data.model.Constellation
 import io.stargaze.explorer.ui.theme.*
 import io.stargaze.explorer.ui.viewmodel.MainViewModel
+import io.stargaze.explorer.ui.viewmodel.WeatherStatus
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberPermissionState
 import kotlin.math.cos
+import kotlin.math.roundToInt
 import kotlin.math.sin
+
+// The chart was laid out in raw pixels for a ~2.6x screen. Everything is scaled by
+// density / CHART_REFERENCE_DENSITY so it has the same physical size on every screen.
+private const val CHART_REFERENCE_DENSITY = 2.6f
+private const val CHART_SPREAD = 600f
+private val TAP_TARGET_SIZE = 96.dp
 
 @OptIn(ExperimentalPermissionsApi::class)
 @Composable
@@ -50,22 +67,37 @@ fun ArSkyMapScreen(
     val currentPlaceIndex by viewModel.selectedLocationIndex.collectAsState()
     val placeName by viewModel.currentLocationName.collectAsState()
     val weatherData by viewModel.currentWeatherData.collectAsState()
-    val geminiTip by viewModel.recommendationTip.collectAsState()
+    val weatherStatus by viewModel.weatherStatus.collectAsState()
+    val tipText by viewModel.recommendationTip.collectAsState()
     val isLoadingTip by viewModel.isLoadingTip.collectAsState()
     
     val isArOn by viewModel.isArCameraOn.collectAsState()
     val dragX by viewModel.skyMapDragX.collectAsState()
     val dragY by viewModel.skyMapDragY.collectAsState()
 
-    var showPlaceSelector by remember { mutableStateOf(false) }
-    var selectedConstellation by remember { mutableStateOf<Constellation?>(null) }
+    var showPlaceSelector by rememberSaveable { mutableStateOf(false) }
+    var selectedConstellationName by rememberSaveable { mutableStateOf<String?>(null) }
+    val selectedConstellation = Constellation.ALL.firstOrNull { it.name == selectedConstellationName }
+    var tipExpanded by rememberSaveable { mutableStateOf(false) }
+    var showCameraDeniedDialog by rememberSaveable { mutableStateOf(false) }
 
-    // Accompanist Permission State
-    val cameraPermissionState = rememberPermissionState(Manifest.permission.CAMERA)
+    // A denied request (including "don't ask again", where the system shows nothing)
+    // ends in a dialog that leads to the app's settings instead of a dead button.
+    val cameraPermissionState = rememberPermissionState(Manifest.permission.CAMERA) { granted ->
+        if (granted) {
+            viewModel.isArCameraOn.value = true
+        } else {
+            showCameraDeniedDialog = true
+        }
+    }
+
+    // Back closes whatever is open on top of the chart before leaving the app.
+    BackHandler(enabled = showPlaceSelector) { showPlaceSelector = false }
+    BackHandler(enabled = selectedConstellation != null) { selectedConstellationName = null }
 
     Box(modifier = modifier.fillMaxSize().background(DeepSpaceBlack)) {
         
-        // 1. Core Background: Camera Stream (AR Mode) or Deep Space Nebula Gradient
+        // 1. Background: camera picture (decoration only, the chart is not aligned to it) or gradient
         if (isArOn && cameraPermissionState.status.isGranted) {
             CameraPreview(modifier = Modifier.fillMaxSize())
             // Semi-transparent blue scrim overlay to make starry grid clearly legible
@@ -108,54 +140,46 @@ fun ArSkyMapScreen(
             val screenHeightPx = with(density) { maxHeight.toPx() }
             val centerX = screenWidthPx / 2f + dragX
             val centerY = screenHeightPx / 2f + dragY
+            val chartScale = density.density / CHART_REFERENCE_DENSITY
+            val tapTargetHalfPx = with(density) { TAP_TARGET_SIZE.toPx() } / 2f
 
             Canvas(modifier = Modifier.fillMaxSize()) {
 
                 // Draw starry space grid lines (RA & Declination coordinates)
                 val gridColor = Color(0x224FF3FF)
                 // Concentric circles
-                drawCircle(color = gridColor, radius = 200f, center = Offset(centerX, centerY), style = androidx.compose.ui.graphics.drawscope.Stroke(1f))
-                drawCircle(color = gridColor, radius = 400f, center = Offset(centerX, centerY), style = androidx.compose.ui.graphics.drawscope.Stroke(1.5f))
-                drawCircle(color = gridColor, radius = 600f, center = Offset(centerX, centerY), style = androidx.compose.ui.graphics.drawscope.Stroke(1f))
-                drawCircle(color = gridColor, radius = 800f, center = Offset(centerX, centerY), style = androidx.compose.ui.graphics.drawscope.Stroke(0.5f))
+                drawCircle(color = gridColor, radius = 200f * chartScale, center = Offset(centerX, centerY), style = androidx.compose.ui.graphics.drawscope.Stroke(1f))
+                drawCircle(color = gridColor, radius = 400f * chartScale, center = Offset(centerX, centerY), style = androidx.compose.ui.graphics.drawscope.Stroke(1.5f))
+                drawCircle(color = gridColor, radius = 600f * chartScale, center = Offset(centerX, centerY), style = androidx.compose.ui.graphics.drawscope.Stroke(1f))
+                drawCircle(color = gridColor, radius = 800f * chartScale, center = Offset(centerX, centerY), style = androidx.compose.ui.graphics.drawscope.Stroke(0.5f))
 
                 // Radial coordinate lines
                 for (angle in 0 until 360 step 45) {
                     val angleRad = Math.toRadians(angle.toDouble())
-                    val endX = centerX + 1000f * cos(angleRad).toFloat()
-                    val endY = centerY + 1000f * sin(angleRad).toFloat()
+                    val endX = centerX + 1000f * chartScale * cos(angleRad).toFloat()
+                    val endY = centerY + 1000f * chartScale * sin(angleRad).toFloat()
                     drawLine(color = gridColor, start = Offset(centerX, centerY), end = Offset(endX, endY), strokeWidth = 1f)
                 }
 
                 // PLOT CONSTELLATIONS
                 Constellation.ALL.forEach { constellation ->
-                    // Base positioning in our coordinate space
-                    val constX = centerX + constellation.xOffset * 600f
-                    val constY = centerY + constellation.yOffset * 600f
+                    val constX = centerX + constellation.xOffset * CHART_SPREAD * chartScale
+                    val constY = centerY + constellation.yOffset * CHART_SPREAD * chartScale
 
-                    // Draw connecting lines (stars cluster simulation)
                     val lineColor = if (selectedConstellation == constellation) CosmicCyan else Color(0x55FFFFFF)
                     val strokeW = if (selectedConstellation == constellation) 3.dp.toPx() else 1.5.dp.toPx()
 
-                    // Each constellation draws a custom shape
-                    val starOffsets = getConstellationStarOffsets(constellation.name)
-                    val starPositions = starOffsets.map { Offset(constX + it.x, constY + it.y) }
-
-                    // Connect lines in sequence to design actual geometric constellation lines!
-                    for (i in 0 until starPositions.size - 1) {
-                        drawLine(
-                            color = lineColor,
-                            start = starPositions[i],
-                            end = starPositions[i + 1],
-                            strokeWidth = strokeW
-                        )
+                    val figure = constellationFigure(constellation.name)
+                    val starPositions = figure.stars.map {
+                        Offset(constX + it.x * chartScale, constY + it.y * chartScale)
                     }
-                    if (starPositions.size > 2) {
-                        // Close loop if needed depending on constellation
+
+                    // Only the listed star pairs are joined; an open figure stays open.
+                    figure.lines.forEach { (from, to) ->
                         drawLine(
                             color = lineColor,
-                            start = starPositions.last(),
-                            end = starPositions.first(),
+                            start = starPositions[from],
+                            end = starPositions[to],
                             strokeWidth = strokeW
                         )
                     }
@@ -192,25 +216,29 @@ fun ArSkyMapScreen(
                             textMeasurer = textMeasurer,
                             text = constellation.name,
                             style = textStyle,
-                            topLeft = Offset(textPos.x - 40f, textPos.y - 45f)
+                            topLeft = Offset(textPos.x - 40f * chartScale, textPos.y - 45f * chartScale)
                         )
                     }
                 }
             }
             
-            // Interactive click overlays for constellations
+            // Tap targets, centred on the same pixel position the figure is drawn at.
             Constellation.ALL.forEach { constellation ->
-                val constX = centerX + constellation.xOffset * 600f
-                val constY = centerY + constellation.yOffset * 600f
+                val constX = centerX + constellation.xOffset * CHART_SPREAD * chartScale
+                val constY = centerY + constellation.yOffset * CHART_SPREAD * chartScale
                 Box(
                     modifier = Modifier
-                        .size(110.dp)
-                        .offset(
-                            x = (constX - 55f).dp / 2.5f, // scale mapping adjustment
-                            y = (constY - 55f).dp / 2.5f
-                        )
+                        .offset {
+                            IntOffset(
+                                (constX - tapTargetHalfPx).roundToInt(),
+                                (constY - tapTargetHalfPx).roundToInt()
+                            )
+                        }
+                        .size(TAP_TARGET_SIZE)
                         .clip(CircleShape)
-                        .clickable { selectedConstellation = constellation }
+                        .clickable(onClickLabel = "${constellation.name} 설명 보기") {
+                            selectedConstellationName = constellation.name
+                        }
                 )
             }
         }
@@ -235,7 +263,9 @@ fun ArSkyMapScreen(
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.clickable { showPlaceSelector = !showPlaceSelector }
+                            modifier = Modifier
+                                .weight(1f)
+                                .clickable { showPlaceSelector = !showPlaceSelector }
                         ) {
                             Icon(Icons.Default.LocationOn, contentDescription = "Location", tint = CosmicCyan, modifier = Modifier.size(20.dp))
                             Spacer(modifier = Modifier.width(6.dp))
@@ -243,21 +273,12 @@ fun ArSkyMapScreen(
                                 text = placeName,
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = StarWhite
+                                color = StarWhite,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f, fill = false)
                             )
                             Icon(Icons.Default.ArrowDropDown, contentDescription = "Expand", tint = StarWhite)
-                        }
-
-                        // Sync button for offline syncing highlight!
-                        IconButton(
-                            onClick = { viewModel.syncLogsOffline() },
-                            modifier = Modifier.testTag("log_sync_button")
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Sync,
-                                contentDescription = "Sync",
-                                tint = if (viewModel.unsyncedCount.collectAsState().value > 0) StarlightGold else StarWhite
-                            )
                         }
                     }
 
@@ -299,21 +320,51 @@ fun ArSkyMapScreen(
                                 fontWeight = FontWeight.Bold,
                                 color = if (stargazingScore >= 70) CosmicCyan else TextSecondary
                             )
-                        } ?: Text(
-                            text = "실시간 위성 대기 상태 로딩 중...",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = TextSecondary
-                        )
+                        } ?: when (weatherStatus) {
+                            WeatherStatus.FAILED -> {
+                                Text(
+                                    text = "날씨를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = NebulaPink,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                TextButton(
+                                    onClick = { viewModel.retryWeather() },
+                                    modifier = Modifier.testTag("weather_retry_button")
+                                ) {
+                                    Text("다시 시도", color = CosmicCyan, fontWeight = FontWeight.Bold)
+                                }
+                            }
+                            WeatherStatus.NO_LOCATION -> {
+                                Text(
+                                    text = "위치를 알 수 없어 날씨를 표시하지 못했습니다. 위치 이름을 눌러 관측 명소를 고를 수 있습니다.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = TextSecondary,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                TextButton(onClick = { viewModel.retryWeather() }) {
+                                    Text("다시 시도", color = CosmicCyan, fontWeight = FontWeight.Bold)
+                                }
+                            }
+                            else -> Text(
+                                text = "날씨를 불러오는 중입니다…",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = TextSecondary
+                            )
+                        }
                     }
                 }
             }
             
-            // Suggested Gemini recommendation banner
+            // Rule-based observing tip. Collapsed to two lines so it does not cover the chart.
             Spacer(modifier = Modifier.height(10.dp))
             Surface(
                 color = CardBackground.copy(alpha = 0.85f),
                 shape = RoundedCornerShape(12.dp),
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(onClickLabel = if (tipExpanded) "안내 접기" else "안내 펼치기") { tipExpanded = !tipExpanded }
+                    .testTag("observing_tip")
             ) {
                 Row(
                     modifier = Modifier.padding(12.dp),
@@ -321,7 +372,7 @@ fun ArSkyMapScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Default.AutoAwesome,
-                        contentDescription = "Cosmic Tip",
+                        contentDescription = null,
                         tint = StarlightGold,
                         modifier = Modifier.size(20.dp).padding(top = 2.dp)
                     )
@@ -330,10 +381,27 @@ fun ArSkyMapScreen(
                         CircularProgressIndicator(modifier = Modifier.size(16.dp), color = CosmicCyan, strokeWidth = 2.dp)
                     } else {
                         Text(
-                            text = geminiTip,
+                            text = tipText,
                             style = MaterialTheme.typography.bodySmall,
                             color = StarWhite,
-                            lineHeight = 16.sp
+                            lineHeight = 16.sp,
+                            maxLines = if (tipExpanded) Int.MAX_VALUE else 2,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier
+                                .weight(1f)
+                                .then(
+                                    if (tipExpanded) {
+                                        Modifier.heightIn(max = 220.dp).verticalScroll(rememberScrollState())
+                                    } else {
+                                        Modifier
+                                    }
+                                )
+                        )
+                        Icon(
+                            imageVector = if (tipExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                            contentDescription = null,
+                            tint = TextSecondary,
+                            modifier = Modifier.size(18.dp)
                         )
                     }
                 }
@@ -386,19 +454,25 @@ fun ArSkyMapScreen(
             }
         }
 
-        // 4. FLOATING CONSOLE: AR Mode triggers & Instruction guide
+        // 4. Bottom controls: camera backdrop switch and recentre
         Column(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
                 .padding(bottom = 90.dp, start = 16.dp, end = 16.dp)
         ) {
+            Text(
+                text = "손으로 끌어 보는 약식 별자리 그림입니다. 기기 방향이나 실제 하늘 위치와 맞춰지지 않습니다.",
+                style = MaterialTheme.typography.labelSmall,
+                color = TextSecondary,
+                modifier = Modifier.padding(bottom = 8.dp)
+            )
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // AR mode Toggle Button!
+                // Camera backdrop switch
                 FloatingActionButton(
                     onClick = {
                         if (!isArOn) {
@@ -413,7 +487,8 @@ fun ArSkyMapScreen(
                     },
                     containerColor = if (isArOn) CosmicCyan else CosmicSlate,
                     contentColor = if (isArOn) DeepSpaceBlack else StarWhite,
-                    shape = RoundedCornerShape(12.dp)
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.testTag("camera_backdrop_button")
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 14.dp),
@@ -421,11 +496,11 @@ fun ArSkyMapScreen(
                     ) {
                         Icon(
                             imageVector = if (isArOn) Icons.Default.Videocam else Icons.Default.VideocamOff,
-                            contentDescription = "AR Switch"
+                            contentDescription = null
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = if (isArOn) "AR 카메라 ON" else "AR 모드 켜기",
+                            text = if (isArOn) "카메라 배경 끄기" else "카메라 배경 켜기",
                             fontWeight = FontWeight.Bold,
                             fontSize = 13.sp
                         )
@@ -489,7 +564,7 @@ fun ArSkyMapScreen(
                                     color = TextSecondary
                                 )
                             }
-                            IconButton(onClick = { selectedConstellation = null }) {
+                            IconButton(onClick = { selectedConstellationName = null }) {
                                 Icon(Icons.Default.Close, contentDescription = "Close", tint = StarWhite)
                             }
                         }
@@ -529,7 +604,7 @@ fun ArSkyMapScreen(
                         Button(
                             onClick = {
                                 onNavigateToJournal(constellation.name)
-                                selectedConstellation = null
+                                selectedConstellationName = null
                             },
                             colors = ButtonDefaults.buttonColors(containerColor = CosmicCyan),
                             modifier = Modifier.fillMaxWidth(),
@@ -538,7 +613,7 @@ fun ArSkyMapScreen(
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(Icons.Default.Edit, contentDescription = "Write log", tint = DeepSpaceBlack)
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("이 별자리 관측 일지 쓰기 ✍️", color = DeepSpaceBlack, fontWeight = FontWeight.Bold)
+                                Text("이 별자리 관측 일지 쓰기", color = DeepSpaceBlack, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
@@ -546,39 +621,82 @@ fun ArSkyMapScreen(
             }
         }
     }
+
+    if (showCameraDeniedDialog) {
+        AlertDialog(
+            onDismissRequest = { showCameraDeniedDialog = false },
+            containerColor = CosmicDarkBlue,
+            title = { Text("카메라 권한이 필요합니다", color = StarWhite, fontWeight = FontWeight.Bold) },
+            text = {
+                Text(
+                    "카메라 화면을 별자리 그림의 배경으로 쓰려면 카메라 권한이 필요합니다. 권한 요청 창이 뜨지 않으면 앱 설정에서 직접 허용해 주세요.",
+                    color = TextPrimary
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    showCameraDeniedDialog = false
+                    context.startActivity(
+                        Intent(
+                            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            Uri.fromParts("package", context.packageName, null)
+                        ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    )
+                }) { Text("앱 설정 열기", color = CosmicCyan) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showCameraDeniedDialog = false }) { Text("닫기", color = TextSecondary) }
+            }
+        )
+    }
 }
 
-// Coordinate mapping parameters to simulate celestial constellations on Canvas cleanly
-private fun getConstellationStarOffsets(name: String): List<Offset> {
+/** A schematic figure: star positions and the pairs of stars joined by a line. */
+private class ConstellationFigure(val stars: List<Offset>, val lines: List<Pair<Int, Int>>)
+
+private fun openPath(count: Int): List<Pair<Int, Int>> = (0 until count - 1).map { it to it + 1 }
+
+// Schematic shapes in chart units. The first star is drawn highlighted and carries the label.
+private fun constellationFigure(name: String): ConstellationFigure {
     return when (name) {
-        "오리온자리" -> listOf(
-            Offset(-30f, -60f), Offset(30f, -50f), // shoulder stars (Betelgeuse & Bellatrix)
-            Offset(0f, -10f), // belt central stars (Mintaka/Alnilam/Alnitak)
-            Offset(-15f, -10f), Offset(15f, -10f),
-            Offset(-25f, 50f), Offset(25f, 60f) // feet stars (Saiph & Rigel)
+        "오리온자리" -> ConstellationFigure(
+            stars = listOf(
+                Offset(-30f, -60f), Offset(30f, -50f), // shoulders
+                Offset(-15f, -10f), Offset(0f, -10f), Offset(15f, -10f), // belt
+                Offset(-25f, 50f), Offset(25f, 60f) // feet
+            ),
+            lines = listOf(0 to 1, 0 to 2, 1 to 4, 2 to 3, 3 to 4, 2 to 5, 4 to 6, 5 to 6)
         )
-        "큰곰자리" -> listOf(
-            Offset(-80f, 30f), Offset(-40f, 25f), Offset(-10f, 15f), // handle points of dipper
-            Offset(20f, 10f), Offset(30f, -20f), Offset(70f, -25f), Offset(60f, 15f) // bowl points
+        "큰곰자리" -> ConstellationFigure(
+            stars = listOf(
+                Offset(-80f, 30f), Offset(-40f, 25f), Offset(-10f, 15f), // handle of the dipper
+                Offset(20f, 10f), Offset(30f, -20f), Offset(70f, -25f), Offset(60f, 15f) // bowl
+            ),
+            lines = openPath(7) + (6 to 3)
         )
-        "카시오페아자리" -> listOf(
-            Offset(-70f, -20f), Offset(-35f, 20f), Offset(0f, -15f), Offset(35f, 22f), Offset(70f, -10f) // W shape
+        "카시오페아자리" -> ConstellationFigure(
+            stars = listOf(Offset(-70f, -20f), Offset(-35f, 20f), Offset(0f, -15f), Offset(35f, 22f), Offset(70f, -10f)),
+            lines = openPath(5) // W shape
         )
-        "황소자리" -> listOf(
-            Offset(-50f, -40f), Offset(-10f, -10f), Offset(40f, 10f), Offset(60f, -20f), Offset(20f, -50f)
+        "황소자리" -> ConstellationFigure(
+            stars = listOf(Offset(-50f, -40f), Offset(-10f, -10f), Offset(40f, 10f), Offset(60f, -20f), Offset(20f, -50f)),
+            lines = listOf(0 to 1, 1 to 2, 2 to 3, 1 to 4) // V of the face with two horns
         )
-        "사자자리" -> listOf(
-            Offset(-40f, 30f), Offset(-20f, -10f), Offset(-10f, -40f), Offset(20f, -40f), Offset(30f, -10f), Offset(10f, 30f)
+        "사자자리" -> ConstellationFigure(
+            stars = listOf(Offset(-40f, 30f), Offset(-20f, -10f), Offset(-10f, -40f), Offset(20f, -40f), Offset(30f, -10f), Offset(10f, 30f)),
+            lines = openPath(6) + (5 to 0)
         )
-        "백조자리" -> listOf(
-            Offset(0f, -70f), Offset(0f, 30f), // spine line
-            Offset(-60f, -10f), Offset(60f, -10f) // cross wing
+        "백조자리" -> ConstellationFigure(
+            stars = listOf(Offset(0f, -70f), Offset(0f, 30f), Offset(-60f, -10f), Offset(60f, -10f)),
+            lines = listOf(0 to 1, 2 to 3) // the Northern Cross
         )
-        "전갈자리" -> listOf(
-            Offset(-50f, -40f), Offset(-15f, -20f), Offset(10f, 0f), Offset(25f, 30f), Offset(15f, 60f), Offset(-15f, 50f)
+        "전갈자리" -> ConstellationFigure(
+            stars = listOf(Offset(-50f, -40f), Offset(-15f, -20f), Offset(10f, 0f), Offset(25f, 30f), Offset(15f, 60f), Offset(-15f, 50f)),
+            lines = openPath(6) // curved tail
         )
-        else -> listOf(
-            Offset(-20f, -20f), Offset(20f, -20f), Offset(20f, 20f), Offset(-20f, 20f)
+        else -> ConstellationFigure(
+            stars = listOf(Offset(-20f, -20f), Offset(20f, -20f), Offset(20f, 20f), Offset(-20f, 20f)),
+            lines = openPath(4) + (3 to 0)
         )
     }
 }

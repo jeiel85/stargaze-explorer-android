@@ -1,6 +1,7 @@
 package io.stargaze.explorer.ui.screens.spots
 
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -13,19 +14,18 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import coil.compose.AsyncImage
 import io.stargaze.explorer.data.model.StargazingPlace
 import io.stargaze.explorer.ui.theme.*
 import io.stargaze.explorer.ui.viewmodel.MainViewModel
@@ -40,9 +40,11 @@ fun StargazingSpotsScreen(
     val activePlaceId by viewModel.selectedPlaceId.collectAsState()
     val activeReviews by viewModel.selectedPlaceReviews.collectAsState()
 
-    var showWriteReview by remember { mutableStateOf(false) }
-    var reviewContent by remember { mutableStateOf("") }
-    var reviewRating by remember { mutableStateOf(5f) }
+    var showWriteReview by rememberSaveable { mutableStateOf(false) }
+    var reviewContent by rememberSaveable { mutableStateOf("") }
+    var reviewRating by rememberSaveable { mutableStateOf(5f) }
+
+    BackHandler(enabled = showWriteReview) { showWriteReview = false }
 
     Box(
         modifier = modifier
@@ -57,13 +59,13 @@ fun StargazingSpotsScreen(
                     .padding(top = 45.dp, start = 16.dp, end = 16.dp, bottom = 12.dp)
             ) {
                 Text(
-                    text = "인기 별자리 관측 명소",
+                    text = "별자리 관측 명소",
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
                     color = StarWhite
                 )
                 Text(
-                    text = "은하수와 별똥별이 쏟아지는 대한민국 4대 성지",
+                    text = "앱에 담아 둔 국내 관측 명소 4곳",
                     style = MaterialTheme.typography.bodySmall,
                     color = TextSecondary
                 )
@@ -99,20 +101,16 @@ fun StargazingSpotsScreen(
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(140.dp)
+                                    .height(72.dp)
                             ) {
-                                AsyncImage(
-                                    model = getSpotPhotoUrl(place.id),
-                                    contentDescription = place.name,
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier.fillMaxSize()
-                                )
+                                // No photo of the place is bundled, so the header is a plain gradient
+                                // instead of an unrelated stock picture.
                                 Box(
                                     modifier = Modifier
                                         .fillMaxSize()
                                         .background(
                                             Brush.verticalGradient(
-                                                listOf(Color.Transparent, Color(0xAA03030F))
+                                                listOf(NebulaDeepPurple, Color(0xFF03030F))
                                             )
                                         )
                                 )
@@ -148,7 +146,7 @@ fun StargazingSpotsScreen(
                                         Icon(Icons.Default.Star, contentDescription = "Avg Rating", tint = StarlightGold, modifier = Modifier.size(14.dp))
                                         Spacer(modifier = Modifier.width(4.dp))
                                         Text(
-                                            text = String.format("%.1f", place.averageRating),
+                                            text = if (place.ratingCount > 0) String.format("내 별점 %.1f", place.averageRating) else "별점 없음",
                                             style = MaterialTheme.typography.bodySmall,
                                             fontWeight = FontWeight.Bold,
                                             color = StarWhite
@@ -199,7 +197,7 @@ fun StargazingSpotsScreen(
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
                                             Text(
-                                                text = "방문자 리뷰 (${activeReviews.size})",
+                                                text = "내 후기 (${activeReviews.size}) · 이 기기에만 저장",
                                                 style = MaterialTheme.typography.titleSmall,
                                                 fontWeight = FontWeight.Bold,
                                                 color = CosmicCyan
@@ -210,14 +208,14 @@ fun StargazingSpotsScreen(
                                             ) {
                                                 Icon(Icons.Default.RateReview, contentDescription = "Write", modifier = Modifier.size(16.dp))
                                                 Spacer(modifier = Modifier.width(4.dp))
-                                                Text("리뷰 쓰기", fontSize = 12.sp)
+                                                Text("후기 쓰기", fontSize = 12.sp)
                                             }
                                         }
 
                                         Spacer(modifier = Modifier.height(8.dp))
                                         if (activeReviews.isEmpty()) {
                                             Text(
-                                                text = "아직 등록된 별점 리뷰가 없습니다. 첫 리뷰를 전해보세요!",
+                                                text = "아직 남긴 후기가 없습니다. 다녀온 뒤 별점과 메모를 남겨 둘 수 있습니다.",
                                                 fontSize = 11.sp,
                                                 color = TextSecondary,
                                                 modifier = Modifier.padding(vertical = 12.dp)
@@ -283,6 +281,7 @@ fun StargazingSpotsScreen(
                         .fillMaxWidth()
                         .align(Alignment.Center)
                         .padding(24.dp)
+                        .imePadding()
                         .clickable(enabled = false) {}
                 ) {
                     Column(modifier = Modifier.padding(20.dp)) {
@@ -291,7 +290,7 @@ fun StargazingSpotsScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("명소 별점 리뷰 쓰기 📝", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = StarWhite)
+                            Text("명소 후기 쓰기", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = StarWhite)
                             IconButton(onClick = { showWriteReview = false }) {
                                 Icon(Icons.Default.Close, contentDescription = "Close", tint = StarWhite)
                             }
@@ -333,12 +332,12 @@ fun StargazingSpotsScreen(
                         Button(
                             onClick = {
                                 if (reviewContent.trim().isEmpty()) {
-                                    Toast.makeText(context, "리뷰 내용을 한 줄 입력해 주세요!", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, "후기 내용을 한 줄 이상 적어 주세요.", Toast.LENGTH_SHORT).show()
                                     return@Button
                                 }
                                 val pId = activePlaceId ?: 1
-                                viewModel.submitPlaceReview(pId, reviewContent, reviewRating)
-                                Toast.makeText(context, "소중한 점수 리뷰가 등록되었습니다!", Toast.LENGTH_SHORT).show()
+                                viewModel.submitPlaceReview(pId, reviewContent.trim(), reviewRating)
+                                Toast.makeText(context, "후기를 이 기기에 저장했습니다.", Toast.LENGTH_SHORT).show()
                                 showWriteReview = false
                                 reviewContent = ""
                             },
@@ -346,22 +345,11 @@ fun StargazingSpotsScreen(
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(12.dp)
                         ) {
-                            Text("리뷰 작성 완료", color = DeepSpaceBlack, fontWeight = FontWeight.Bold)
+                            Text("후기 저장", color = DeepSpaceBlack, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
             }
         }
-    }
-}
-
-// Map Place IDs to gorgeous Korea starry night Unsplash photography!
-fun getSpotPhotoUrl(placeId: Int): String {
-    return when (placeId) {
-        1 -> "https://images.unsplash.com/photo-1516339901601-2e1b62dc0c45?w=500&auto=format&fit=crop&q=60" // High dark mountains stars
-        2 -> "https://images.unsplash.com/photo-1504333631150-c8ab2da93b00?w=500&auto=format&fit=crop&q=60" // Dense starry sky
-        3 -> "https://images.unsplash.com/photo-1532978379173-523e16f22106?w=500&auto=format&fit=crop&q=60" // Tunnel stars portal
-        4 -> "https://images.unsplash.com/photo-1528722828814-77b9b83aafb2?w=500&auto=format&fit=crop&q=60" // High ridge starlight galaxy
-        else -> "https://images.unsplash.com/photo-1543722530-d2c3201371e7?w=500&auto=format&fit=crop&q=60"
     }
 }

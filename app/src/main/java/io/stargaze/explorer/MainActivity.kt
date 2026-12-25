@@ -1,8 +1,6 @@
 package io.stargaze.explorer
 
 import android.Manifest
-import android.content.pm.PackageManager
-import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -21,7 +19,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.Explore
-import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -32,18 +29,16 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.stargaze.explorer.data.location.LocationProvider
 import io.stargaze.explorer.ui.screens.ar.ArSkyMapScreen
-import io.stargaze.explorer.ui.screens.community.CommunityScreen
 import io.stargaze.explorer.ui.screens.journal.JournalScreen
 import io.stargaze.explorer.ui.screens.profile.ProfileScreen
 import io.stargaze.explorer.ui.screens.spots.StargazingSpotsScreen
@@ -59,10 +54,6 @@ class MainActivity : ComponentActivity() {
 
   private val mainViewModel: MainViewModel by viewModels()
 
-  private val requestNotificationPermissionLauncher = registerForActivityResult(
-    ActivityResultContracts.RequestPermission()
-  ) { _ -> }
-
   private val requestLocationPermissionLauncher = registerForActivityResult(
     ActivityResultContracts.RequestMultiplePermissions()
   ) { result ->
@@ -77,34 +68,31 @@ class MainActivity : ComponentActivity() {
     super.onCreate(savedInstanceState)
     enableEdgeToEdge()
 
-    // Proactively request post notifications permission on Android 13+
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-      if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-        requestNotificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-      }
-    }
-
-    // Onboard the location permission on first launch so the home screen can show real GPS data.
-    if (!LocationProvider.hasLocationPermission(this)) {
+    // Only the location permission is asked for at first launch. The notification permission
+    // is requested on the profile tab when the user turns a reminder on, so two system dialogs
+    // are never launched on top of each other. Skipped when the activity is being recreated
+    // (rotation) so a pending request is not issued twice.
+    if (savedInstanceState == null && !LocationProvider.hasLocationPermission(this)) {
       requestLocationPermissionLauncher.launch(
         arrayOf(
           Manifest.permission.ACCESS_FINE_LOCATION,
           Manifest.permission.ACCESS_COARSE_LOCATION,
         )
       )
-    } else {
-      mainViewModel.refreshCurrentLocation()
     }
+    // With the permission this loads the current place; without it the view model
+    // shows why there is no weather instead of a spinner that never ends.
+    mainViewModel.refreshCurrentLocation()
 
     setContent {
       MyApplicationTheme {
         val viewModel: MainViewModel = viewModel()
         
         // Navigation / Tab Controller State
-        var selectedScreenTab by remember { mutableStateOf(0) }
+        var selectedScreenTab by rememberSaveable { mutableStateOf(0) }
         
         // State to link transitioning constellation name from Map view to Journal view form!
-        var prePopulatedConstellationName by remember { mutableStateOf<String?>(null) }
+        var prePopulatedConstellationName by rememberSaveable { mutableStateOf<String?>(null) }
 
         Scaffold(
           bottomBar = {
@@ -117,10 +105,9 @@ class MainActivity : ComponentActivity() {
                 .testTag("app_navigation_bar")
             ) {
               val items = listOf(
-                NavigationItem("지도로 탐험", Icons.Default.Explore, "ar_tab"),
+                NavigationItem("별자리 지도", Icons.Default.Explore, "ar_tab"),
                 NavigationItem("나의 도감", Icons.Default.AutoStories, "journal_tab"),
-                NavigationItem("관측가이더", Icons.Default.Map, "spots_tab"),
-                NavigationItem("커뮤니티", Icons.Default.Groups, "community_tab"),
+                NavigationItem("관측 명소", Icons.Default.Map, "spots_tab"),
                 NavigationItem("프로필·알림", Icons.Default.AccountCircle, "profile_tab")
               )
 
@@ -164,8 +151,7 @@ class MainActivity : ComponentActivity() {
                 onClearPreSelection = { prePopulatedConstellationName = null }
               )
               2 -> StargazingSpotsScreen(viewModel = viewModel)
-              3 -> CommunityScreen(viewModel = viewModel)
-              4 -> ProfileScreen(viewModel = viewModel)
+              3 -> ProfileScreen(viewModel = viewModel)
             }
           }
         }
