@@ -58,7 +58,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import io.stargaze.explorer.astro.Site
+import io.stargaze.explorer.data.model.City
 import io.stargaze.explorer.data.model.ObservationLog
+import io.stargaze.explorer.data.model.PlaceCatalog
 import io.stargaze.explorer.data.photo.JournalPhotoStore
 import io.stargaze.explorer.sky.SkyCatalog
 import io.stargaze.explorer.ui.Act
@@ -153,6 +155,11 @@ private val WEATHER = listOf("맑음", "구름조금", "구름많음", "안개")
 /** What the editor starts from. */
 data class Draft(val original: ObservationLog?, val figure: String, val at: Long, val location: String, val site: Site?)
 
+/** The draft's own position, unless another place was typed; then a listed place of that name, or none. */
+internal fun siteOf(location: String, draft: Draft): Site? =
+    if (location == draft.location) draft.site
+    else City.ALL.find { it.name == location }?.let { Site(it.latitude, it.longitude) } ?: PlaceCatalog.ALL.find { it.name == location }?.let { Site(it.latitude, it.longitude) }
+
 @Composable
 fun EntryEditor(model: SkyModel, catalog: SkyCatalog, draft: Draft, onTime: (Long, (Long) -> Unit) -> Unit, onClose: () -> Unit) {
     val ink = LocalInk.current; val context = LocalContext.current; val scope = rememberCoroutineScope()
@@ -203,7 +210,7 @@ fun EntryEditor(model: SkyModel, catalog: SkyCatalog, draft: Draft, onTime: (Lon
             }
             Spacer(Modifier.height(14.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(30.dp)) {
-                Act("저장", main = true) { model.saveEntry(o, f?.korean ?: figure, at, location.trim(), notes.trim(), rating, weather, photo, draft.site); onClose() }
+                Act("저장", main = true) { model.saveEntry(o, f?.korean ?: figure, at, location.trim(), notes.trim(), rating, weather, photo, siteOf(location.trim(), draft)); onClose() }
                 Act("그만두기") { close() }
             }
         }

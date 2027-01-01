@@ -76,7 +76,7 @@ class SkyRenderer(private val context: Context, private val catalog: SkyCatalog,
 
     /** The soft background is drawn small and enlarged; only stars and lines need every pixel. */
     private fun makeTarget() {
-        val scale = (900.0 / max(width, height)).coerceIn(0.4, 1.0)
+        val scale = (BACKGROUND_PIXELS / max(width, height)).coerceIn(0.4, 1.0)
         val w = max((width * scale).toInt(), 1); val h = max((height * scale).toInt(), 1)
         if (target != 0 && w == targetW && h == targetH) return
         if (target != 0) { glDeleteFramebuffers(1, intArrayOf(target), 0); glDeleteTextures(1, intArrayOf(targetTexture), 0) }
@@ -207,6 +207,8 @@ class SkyRenderer(private val context: Context, private val catalog: SkyCatalog,
     companion object {
         private const val TAG = "SkyRenderer"
         private const val LINE_FLOATS = 10
+        /** Longer side of the background. Ridges stay sharp enough at this size on a tablet. */
+        private const val BACKGROUND_PIXELS = 1400.0
         private const val MILKY_GAIN = 0.30f
         private const val SUN_TO_MOON_DISTANCE = 389.2
         private val IDENTITY = floatArrayOf(1f, 0f, 0f, 0f, 1f, 0f, 0f, 0f, 1f)

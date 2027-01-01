@@ -29,7 +29,7 @@ genitive = {c[0]: c[2] for c in cons}
 def designations(ab, texts):
     """이름과 별칭에서 'pi3', '19' 같은 열쇠를 뽑는다"""
     out = set()
-    gen = genitive[ab].lower()
+    gen = genitive[ab].lower().replace('ö', 'o')
     for t in texts:
         t = t.translate(SUPER).strip()
         m = re.fullmatch(r'(.+?)\s+(?:' + re.escape(gen) + '|' + ab.lower() + r')(?:\s+a(?:a|b)?)?', t.lower().replace('ö', 'o'))
