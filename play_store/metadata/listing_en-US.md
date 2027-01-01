@@ -20,10 +20,10 @@ Sky
 · A red screen keeps your eyes used to the dark.
 
 Tonight
-· When the stars come out, the darkest hours, and moonrise and moonset.
+· When the stars come out, the darkest hours, and the hours the Moon is up.
 · An hour-by-hour cloud forecast for the night.
 · Planets and easy constellations with the time each stands highest.
-· Reminders for clear nights and seven major meteor showers.
+· Reminders for clear nights and the coming meteor showers.
 
 Atlas and journal
 · All 88 constellations drawn from their real star positions.

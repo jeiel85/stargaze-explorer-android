@@ -121,7 +121,9 @@ class SkyController {
 
         updateFocus(dt, camera, m, catalog)
         wanted?.let { w -> if (aiming && w.direction(m, catalog).angleTo(camera.forward) < 5) { picked = w.takeIf { it !is Mark.Figure }; wanted = null } }
-        return SkyPicture(camera, m, seconds.toFloat(), glow, focus, smooth(drawn.toDouble()).toFloat(), 0.30f, red).also { picture = it }
+        // By day there are no stars for the lines to join, so only the figure being looked at keeps its lines.
+        val rest = 0.30f * (1 - ((m.sunAltitude + 9) / 8).coerceIn(0.0, 1.0)).toFloat()
+        return SkyPicture(camera, m, seconds.toFloat(), glow, focus, smooth(drawn.toDouble()).toFloat(), rest, red).also { picture = it }
     }
 
     private fun handView(dt: Double, m: SkyMoment): Mat3 {

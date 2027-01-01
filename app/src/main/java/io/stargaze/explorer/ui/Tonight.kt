@@ -31,7 +31,7 @@ class Tonight(
         private val WELL_KNOWN = listOf("Ori", "UMa", "Cas", "Sco", "Cyg", "Lyr", "Aql", "Leo", "Tau", "Gem", "Sgr", "Peg", "Boo", "And", "CMa", "Vir", "Per", "Aur", "UMi", "CrB", "Crv", "Her", "Del", "Cep", "PsA", "Ari", "Lib", "Cet", "Oph", "Lep")
 
         fun plan(now: Long, site: Site, catalog: SkyCatalog, showers: List<MeteorShowerPeak>): Tonight {
-            val night = Night.around(now, site)
+            val night = Night.coming(now, site)
             val hours = night.starry
             val middle = (hours.first + hours.last) / 2
             val planets = Planet.entries.mapNotNull { p ->

@@ -22,11 +22,13 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -81,7 +83,7 @@ fun TonightPage(model: SkyModel, catalog: SkyCatalog, onFind: (Mark, Long) -> Un
     Page(openSky = 0.34f) {
         if (t == null || set == null) return@Page
         Text("${SkyModel.format("M월 d일 밤", t.night.noon)} · ${place.name}", Modifier.defaultMinSize(minHeight = 44.dp).clickable(onClickLabel = "장소 바꾸기", onClick = onPlace).padding(vertical = 12.dp), style = Type.body, color = ink.quiet)
-        Text(t.night.starsOut?.let { "별은 ${time(it)}부터" } ?: "오늘은 해가 지지 않아요", style = Type.name, color = ink.star)
+        Text(t.night.starsOut?.let { "별은 ${time(it)}부터" } ?: if (t.night.alwaysDark) "하루 내내 별이 떠 있어요" else if (t.night.sunset == null) "오늘은 해가 지지 않아요" else "밤에도 하늘이 환해요", style = Type.name, color = ink.star)
         val known = (weather as? Weather.Known)?.forecast
         Text(cloudLine(weather, t), Modifier.padding(top = 6.dp), style = Type.body, color = ink.quiet)
         if (weather is Weather.Unknown) Act("날씨 다시 받기") { model.retryWeather() }
@@ -145,6 +147,9 @@ fun TonightPage(model: SkyModel, catalog: SkyCatalog, onFind: (Mark, Long) -> Un
         Choices(SkyLight.entries.map { it to it.korean }, SkyLight.entries[set.skyLight], spacing = 30.dp) { model.setSkyLight(it) }
         var name by remember(set.nickname) { mutableStateOf(set.nickname) }
         Field("기록에 남길 이름", name, onChange = { if (it.length <= 20) name = it }, onDone = { model.setNickname(name) })
+        // Leaving the page while still typing counts as done.
+        val typed by rememberUpdatedState(name); val kept by rememberUpdatedState(set.nickname)
+        DisposableEffect(Unit) { onDispose { if (typed != kept) model.setNickname(typed) } }
         Act("자료 출처와 개인정보", onClick = onAbout)
     }
 }

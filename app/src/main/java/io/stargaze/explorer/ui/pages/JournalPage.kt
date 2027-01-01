@@ -38,6 +38,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -60,6 +61,7 @@ import coil.compose.AsyncImage
 import io.stargaze.explorer.astro.Site
 import io.stargaze.explorer.data.model.City
 import io.stargaze.explorer.data.model.ObservationLog
+import io.stargaze.explorer.data.remote.roundCoordinate
 import io.stargaze.explorer.data.model.PlaceCatalog
 import io.stargaze.explorer.data.photo.JournalPhotoStore
 import io.stargaze.explorer.sky.SkyCatalog
@@ -154,6 +156,34 @@ private val WEATHER = listOf("맑음", "구름조금", "구름많음", "안개")
 
 /** What the editor starts from. */
 data class Draft(val original: ObservationLog?, val figure: String, val at: Long, val location: String, val site: Site?)
+
+/** Keeps a draft through the death of the process. Only plain values go into the saved state. */
+internal val DraftSaver = Saver<Draft?, ArrayList<Any?>>(
+    save = { d ->
+        d?.run {
+            arrayListOf<Any?>(figure, at, location, site?.latitude, site?.longitude).apply {
+                original?.let { addAll(listOf(it.id, it.constellationName, it.date, it.time, it.location, it.notes, it.rating, it.weather, it.photoUri, it.isSynced, it.observerName, it.timestamp, it.latitude, it.longitude)) }
+            }
+        }
+    },
+    restore = { v ->
+        val site = (v[3] as Double?)?.let { Site(it, v[4] as Double) }
+        val original = if (v.size == 5) null else ObservationLog(
+            v[5] as Int, v[6] as String, v[7] as String, v[8] as String, v[9] as String, v[10] as String, v[11] as Float, v[12] as String,
+            v[13] as String?, v[14] as Boolean, v[15] as String, v[16] as Long, v[17] as Double?, v[18] as Double?,
+        )
+        Draft(original, v[0] as String, v[1] as Long, v[2] as String, site)
+    },
+)
+
+/** Opens a saved entry for editing, with the position it was written at if it has one. */
+internal fun draftOf(log: ObservationLog): Draft {
+    val lat = log.latitude; val lng = log.longitude
+    return Draft(log, log.constellationName, log.timestamp, log.location, if (lat != null && lng != null) Site(lat, lng) else null)
+}
+
+/** The entry as seen from [site], kept rounded: enough to show the same sky, not enough to find a door. */
+internal fun ObservationLog.seenFrom(site: Site?) = copy(latitude = site?.latitude?.let(::roundCoordinate), longitude = site?.longitude?.let(::roundCoordinate))
 
 /** The draft's own position, unless another place was typed; then a listed place of that name, or none. */
 internal fun siteOf(location: String, draft: Draft): Site? =

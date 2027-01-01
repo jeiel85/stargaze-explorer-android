@@ -18,6 +18,7 @@ import io.stargaze.explorer.data.prefs.UserSettings
 import io.stargaze.explorer.data.remote.Forecast
 import io.stargaze.explorer.data.remote.WeatherApiClient
 import io.stargaze.explorer.data.remote.roundCoordinate
+import io.stargaze.explorer.ui.pages.seenFrom
 import io.stargaze.explorer.data.repository.StargazingRepository
 import io.stargaze.explorer.notify.AlertScheduler
 import io.stargaze.explorer.sky.SkyCatalog
@@ -102,31 +103,42 @@ class SkyModel(application: Application) : AndroidViewModel(application) {
             val saved = prefs.settings.first()
             if (saved.alertEnabled) AlertScheduler.scheduleNightAlert(application, saved.alertHour, replace = false)
             openSky(placeOf(saved).site)
+            // onForeground came before the settings were read, so the first look at where the device is happens here.
+            if (saved.followsDevice) locate(quiet = true)
         }
         viewModelScope.launch { combine(place, refreshed) { p, _ -> p.site }.collectLatest { loadWeather(it) } }
     }
 
+    /** The evening the app opened on by day. Nobody chose it: it gives way when the app comes back, and entries do not use it. */
+    private var opening: Long? = null
+
     /** By day there is nothing to see, so the app opens on the sky of the coming night. */
     private fun openSky(site: Site) {
+        if (opening != null && controller.chosenTime == opening) controller.chosenTime = null
         val now = System.currentTimeMillis()
         if (controller.chosenTime == null && Night.sunAltitude(now, site) > OPEN_TONIGHT_ABOVE) {
-            controller.chosenTime = Night.around(now, site).let { it.dark ?: it.starsOut }?.plus(3_600_000L)
+            opening = Night.coming(now, site).let { it.dark ?: it.starsOut }?.plus(3_600_000L)
+            controller.chosenTime = opening
         }
     }
 
-    private suspend fun loadWeather(site: Site) {
-        val old = (weather.value as? Weather.Known)?.forecast
-        if (old != null && loadedFor == site && System.currentTimeMillis() - old.fetchedAt < 30 * 60_000L) return
-        if (loadedFor != site) weather.value = Weather.Loading
-        val fresh = WeatherApiClient.fetch(site.latitude, site.longitude)
-        if (fresh != null) { weather.value = Weather.Known(fresh); loadedFor = site } else if (loadedFor != site) weather.value = Weather.Unknown
-    }
-    private var loadedFor: Site? = null
+    /** When a new entry was seen: the past moment picked on the sky, or now. */
+    fun entryTime(): Long { val now = System.currentTimeMillis(); return controller.chosenTime?.takeIf { it != opening && it < now } ?: now }
 
-    fun retryWeather() { weather.value = Weather.Loading; loadedFor = null; refreshed.value = System.currentTimeMillis() }
+    private suspend fun loadWeather(site: Site) {
+        val old = loaded?.takeIf { it.first == site }?.second
+        weather.value = old?.let(Weather::Known) ?: Weather.Loading
+        if (old != null && System.currentTimeMillis() - old.fetchedAt < 30 * 60_000L) return
+        val fresh = WeatherApiClient.fetch(site.latitude, site.longitude)
+        if (fresh != null) { loaded = site to fresh; weather.value = Weather.Known(fresh) } else if (old == null) weather.value = Weather.Unknown
+    }
+    private var loaded: Pair<Site, Forecast>? = null
+
+    fun retryWeather() { weather.value = Weather.Loading; loaded = null; refreshed.value = System.currentTimeMillis() }
 
     fun onForeground() {
         refreshed.value = System.currentTimeMillis()
+        if (settings.value != null) openSky(place.value.site)
         if (settings.value?.followsDevice == true) locate(quiet = true)
     }
 
@@ -134,17 +146,18 @@ class SkyModel(application: Application) : AndroidViewModel(application) {
 
     /** Sets the sky by the device's approximate position. Call only with the permission granted. */
     fun locate(quiet: Boolean = false) {
-        if (locateJob?.isActive == true) return
+        // A quiet look gives way to one that was asked for.
+        if (locateJob?.isActive == true) { if (quiet || locating.value) return; locateJob?.cancel() }
         val app = getApplication<Application>()
         if (!LocationProvider.hasLocationPermission(app)) return
         if (!quiet) visiting.value = null
         locateJob = viewModelScope.launch {
-            locating.value = !quiet
+            if (!quiet) locating.value = true
             try {
                 val found = LocationProvider.fetchCurrentLocation(app)
                 if (found != null) prefs.setLastLocation(roundCoordinate(found.latitude), roundCoordinate(found.longitude), found.displayName, followsDevice = true)
                 else if (!quiet) notice.value = "위치를 찾지 못했어요. 기기의 위치 설정을 확인하거나 목록에서 골라 주세요."
-            } finally { locating.value = false }
+            } finally { if (!quiet) locating.value = false }
         }
     }
 
@@ -153,7 +166,7 @@ class SkyModel(application: Application) : AndroidViewModel(application) {
     /** Back to the saved place and the present moment. */
     fun comeBack() { visiting.value = null; controller.chosenTime = null }
 
-    fun setPlace(name: String, site: Site) { visiting.value = null; viewModelScope.launch { prefs.setLastLocation(site.latitude, site.longitude, name, followsDevice = false) } }
+    fun setPlace(name: String, site: Site) { locateJob?.cancel(); visiting.value = null; viewModelScope.launch { prefs.setLastLocation(site.latitude, site.longitude, name, followsDevice = false) } }
 
     fun setSkyLight(light: SkyLight) { viewModelScope.launch { prefs.setSkyLight(light.ordinal) } }
     fun setRedLight(on: Boolean) { viewModelScope.launch { prefs.setRedLight(on) } }
@@ -170,11 +183,11 @@ class SkyModel(application: Application) : AndroidViewModel(application) {
                     ObservationLog(
                         constellationName = figure, date = date, time = time, location = location, notes = notes, rating = rating, weather = weather, photoUri = photo,
                         observerName = settings.value?.nickname ?: UserSettings.DEFAULT_NICKNAME, timestamp = at,
-                        latitude = site?.latitude?.let(::roundCoordinate), longitude = site?.longitude?.let(::roundCoordinate),
-                    )
+                    ).seenFrom(site)
                 )
             } else {
-                repository.updateLog(original.copy(constellationName = figure, date = date, time = time, timestamp = at, location = location, notes = notes, rating = rating, weather = weather, photoUri = photo))
+                val same = at == original.timestamp      // the words written then stay, whatever zone the device is in now
+                repository.updateLog(original.copy(constellationName = figure, date = if (same) original.date else date, time = if (same) original.time else time, timestamp = at, location = location, notes = notes, rating = rating, weather = weather, photoUri = photo).seenFrom(site))
                 if (original.photoUri != photo) deletePhoto(original.photoUri)
             }
         }

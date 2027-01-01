@@ -46,6 +46,21 @@ class NightTest {
     }
 
     @Test
+    fun `from the morning twilight on the coming night is the next one`() {
+        // Sunrise is 07:47 and the stars fade around 07:05.
+        near("2026-01-01T17:24", Night.coming(at("2026-01-02T06:30"), seoul).sunset)
+        near("2026-01-02T17:25", Night.coming(at("2026-01-02T07:20"), seoul).sunset)
+        near("2026-01-02T17:25", Night.coming(at("2026-01-02T12:30"), seoul).sunset)
+    }
+
+    @Test
+    fun `a polar night is starry all day`() {
+        val n = Night.around(at("2026-12-21T22:00"), Site(78.2, 15.6))
+        assertTrue(n.alwaysDark); assertEquals(n.noon..n.nextNoon, n.starry); assertNotNull(n.showingJ2000(Equatorial(84.0, 46.0).toVec(), 20.0))
+        assertTrue(!Night.around(at("2027-06-21T22:00"), Site(78.2, 15.6)).alwaysDark)
+    }
+
+    @Test
     fun `a polar summer has no sunset`() {
         val n = Night.around(at("2027-06-21T22:00"), Site(78.2, 15.6))
         assertNull(n.sunset); assertNull(n.starsOut)

@@ -80,6 +80,7 @@ fun SkyLabels(controller: SkyController, catalog: SkyCatalog, ceiling: () -> Int
             put(COMPASS[i], if (i % 2 == 0) compass else star, at, if (i == 0) ink.gold else ink.star.copy(alpha = if (i % 2 == 0) 0.85f else 0.5f), 0f)
         }
         val dayLight = p.moment.sunAltitude > -5
+        if (p.moment.sun.z > 0.0) spot(p.moment.sun)?.let { put("해", body, it, ink.star, 20.dp.toPx()) }
         if (p.moment.moon.z > 0.0) spot(p.moment.moon)?.let { put("달", body, it, ink.star, SkyRenderer.moonRadius(p).toFloat() / p.camera.halfHeight.toFloat() * size.height / 2 + 5.dp.toPx()) }
         if (!dayLight || p.moment.planets.getValue(Planet.VENUS).first.z > 0) for ((planet, at) in p.moment.planets) {
             if (at.first.z <= 0.01 || (dayLight && planet != Planet.VENUS)) continue
@@ -157,6 +158,7 @@ fun markAt(at: Offset, width: Float, height: Float, reach: Float, p: SkyPicture,
         return hypot((s.x * 0.5f + 0.5f) * width - at.x, (0.5f - s.y * 0.5f) * height - at.y)
     }
     if (gap(p.moment.moon) < reach) return Mark.Moon
+    if (gap(p.moment.sun) < reach) return Mark.Sun
     p.moment.planets.entries.map { it.key to gap(it.value.first) }.minBy { it.second }.let { if (it.second < reach) return Mark.Wanderer(it.first) }
     if (p.moment.sunAltitude > -5) return null
     val limit = SkyRenderer.limit(p)

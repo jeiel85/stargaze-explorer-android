@@ -32,8 +32,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.DisplayMode
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
+import androidx.compose.material3.TimeInput
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
@@ -50,6 +52,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
@@ -67,6 +70,8 @@ import io.stargaze.explorer.sky.Mark
 import io.stargaze.explorer.sky.SkyPose
 import io.stargaze.explorer.ui.pages.AtlasPage
 import io.stargaze.explorer.ui.pages.Draft
+import io.stargaze.explorer.ui.pages.DraftSaver
+import io.stargaze.explorer.ui.pages.draftOf
 import io.stargaze.explorer.ui.pages.EntryEditor
 import io.stargaze.explorer.ui.pages.Gap
 import io.stargaze.explorer.ui.pages.JournalPage
@@ -95,7 +100,7 @@ fun App(model: SkyModel) {
             var ready by remember { mutableStateOf(false) }
             var tab by rememberSaveable { mutableIntStateOf(0) }
             var story by remember { mutableStateOf<Constellation?>(null) }
-            var draft by remember { mutableStateOf<Draft?>(null) }
+            var draft by rememberSaveable(stateSaver = DraftSaver) { mutableStateOf<Draft?>(null) }      // survives the camera app taking all the memory
             var choosingPlace by rememberSaveable { mutableStateOf(false) }
             var about by rememberSaveable { mutableStateOf(false) }
             var asking by remember { mutableStateOf<Pair<Long, (Long) -> Unit>?>(null) }
@@ -106,7 +111,7 @@ fun App(model: SkyModel) {
                 story = f; c.pinned = f?.index; c.picked = null
                 if (f != null) { c.stopSeeking(); if (c.aiming) c.aim(false); c.lookAt(Mark.Figure(f.index), sky, storyFov(f), STORY_LIFT) }
             }
-            fun write(figure: String) { draft = Draft(null, figure, c.chosenTime?.takeIf { it < System.currentTimeMillis() } ?: System.currentTimeMillis(), place.name, place.site) }
+            fun write(figure: String) { draft = Draft(null, figure, model.entryTime(), place.name, place.site) }
 
             Column(Modifier.fillMaxSize().navigationBarsPadding()) {
                 Box(Modifier.weight(1f).fillMaxWidth()) {
@@ -118,9 +123,9 @@ fun App(model: SkyModel) {
                                 if (m is Mark.Figure) { tell(null); c.lookAt(m, sky, 60f) } else { tell(null); c.picked = m; c.lookAt(m, sky, 46f) }
                             }, onPlace = { choosingPlace = true }, onReminder = rememberReminder(model), onAbout = { about = true })
                             2 -> AtlasPage(model, sky) { tab = 0; tell(it) }
-                            3 -> JournalPage(model, sky, onWrite = { write("") }, onEdit = { draft = Draft(it, it.constellationName, it.timestamp, it.location, null) }, onSky = { log ->
+                            3 -> JournalPage(model, sky, onWrite = { write("") }, onEdit = { draft = draftOf(it) }, onSky = { log ->
                                 val lat = log.latitude; val lng = log.longitude
-                                if (lat != null && lng != null && log.location.isNotBlank()) model.visit(log.location, Site(lat, lng))
+                                if (lat != null && lng != null && log.location.isNotBlank()) model.visit(log.location, Site(lat, lng)) else model.comeBack()
                                 c.chosenTime = log.timestamp; tab = 0; tell(null)
                                 sky.named(log.constellationName)?.let { c.lookAt(Mark.Figure(it.index), sky, 62f) }
                             })
@@ -159,17 +164,19 @@ private fun Tabs(chosen: Int, onPick: (Int) -> Unit) {
 private fun rememberReminder(model: SkyModel): (() -> Unit) -> Unit {
     val context = LocalContext.current
     var waiting by remember { mutableStateOf<(() -> Unit)?>(null) }
+    fun openSettings() {
+        model.notice.value = "기기 설정에서 이 앱의 알림을 켜 주세요."
+        context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)))
+    }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
-        if (ok) waiting?.invoke() else model.notice.value = "알림이 꺼져 있어요. 기기 설정에서 켤 수 있어요."
+        // The permission can be there while notifications are switched off in the device's settings.
+        if (ok) { if (StargazeNotifier.canPost(context)) waiting?.invoke() else openSettings() } else model.notice.value = "알림이 꺼져 있어요. 기기 설정에서 켤 수 있어요."
         waiting = null
     }
     return { step ->
         if (StargazeNotifier.canPost(context)) step()
         else if (Build.VERSION.SDK_INT >= 33) { waiting = step; ask.launch(Manifest.permission.POST_NOTIFICATIONS) }
-        else {
-            model.notice.value = "기기 설정에서 이 앱의 알림을 켜 주세요."
-            context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)))
-        }
+        else openSettings()
     }
 }
 
@@ -246,7 +253,8 @@ private fun Sheet(title: String, onClose: () -> Unit, content: @Composable () ->
 private fun MomentPicker(at: Long, onDone: (Long) -> Unit, onClose: () -> Unit) {
     val zone = TimeZone.getDefault()
     // The date picker speaks UTC midnights, so local dates are shifted by the zone offset.
-    val date = rememberDatePickerState(initialSelectedDateMillis = at + zone.getOffset(at))
+    val low = LocalConfiguration.current.screenHeightDp < 560      // a phone on its side has no room for a calendar or a clock face
+    val date = rememberDatePickerState(initialSelectedDateMillis = at + zone.getOffset(at), initialDisplayMode = if (low) DisplayMode.Input else DisplayMode.Picker)
     val start = remember { Calendar.getInstance(zone).apply { timeInMillis = at } }
     val time = rememberTimePickerState(start.get(Calendar.HOUR_OF_DAY), start.get(Calendar.MINUTE), is24Hour = true)
     var second by remember { mutableStateOf(false) }
@@ -258,6 +266,6 @@ private fun MomentPicker(at: Long, onDone: (Long) -> Unit, onClose: () -> Unit) 
             }
         }
     }, dismissButton = { Act(if (second) "날짜로" else "그만두기") { if (second) second = false else onClose() } }) {
-        if (!second) DatePicker(date, title = null) else Box(Modifier.fillMaxWidth().padding(top = 28.dp), contentAlignment = Alignment.Center) { TimePicker(time) }
+        if (!second) DatePicker(date, title = null, showModeToggle = !low) else Box(Modifier.fillMaxWidth().padding(top = 28.dp), contentAlignment = Alignment.Center) { if (low) TimeInput(time) else TimePicker(time) }
     }
 }

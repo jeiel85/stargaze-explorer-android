@@ -26,9 +26,13 @@ class Night(
 ) {
     /** The part of the night with stars, or a stand-in around midnight where twilight never ends. */
     val starry: LongRange get() {
+        if (alwaysDark) return noon..nextNoon
         val middle = (noon + nextNoon) / 2
         return (starsOut ?: middle)..(starsGone ?: middle)
     }
+
+    /** Polar night: even at noon the Sun is too low to hide the stars. */
+    val alwaysDark: Boolean by lazy { starsOut == null && sunAltitude(noon, site) < STARS_OUT }
 
     companion object {
         const val SUN_RISE_SET = -0.833
@@ -54,6 +58,9 @@ class Night(
             val over = night.sunrise?.let { millis > it } ?: false
             return if (over) between(noon + DAY, site) else night
         }
+
+        /** The night whose stars are out at [millis] or still to come. From the morning twilight on that is the next one. */
+        fun coming(millis: Long, site: Site): Night = around(millis, site).let { n -> if (n.starsGone != null && millis > n.starsGone) between(n.nextNoon, site) else n }
 
         private fun noonBefore(millis: Long, site: Site): Long {
             val shift = (site.longitude / 15.0 * 3_600_000).toLong()

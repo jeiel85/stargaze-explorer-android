@@ -18,9 +18,11 @@ object StargazeNotifier {
     private const val TAG = "StargazeNotifier"
     private const val CHANNEL_ID = "stargazing_alerts_channel_id"
 
-    /** False when the permission is missing or the user turned the app's notifications off. */
-    fun canPost(context: Context): Boolean =
-        NotificationManagerCompat.from(context).areNotificationsEnabled()
+    /** False when the permission is missing or the user turned the app's notifications, or this kind of them, off. */
+    fun canPost(context: Context): Boolean {
+        val manager = NotificationManagerCompat.from(context)
+        return manager.areNotificationsEnabled() && manager.getNotificationChannelCompat(CHANNEL_ID)?.importance != NotificationManagerCompat.IMPORTANCE_NONE
+    }
 
     /**
      * Shows a notification.

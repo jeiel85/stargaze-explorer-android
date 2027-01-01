@@ -30,7 +30,7 @@ vec3 air(vec3 d) {
     float dusk = smoothstep(-0.31, -0.07, uSun.z) * (1.0 - 0.75 * dy);
     vec3 band = mix(vec3(0.95, 0.34, 0.10), vec3(0.50, 0.20, 0.34), smoothstep(0.02, 0.20, up));
     band = mix(band, vec3(0.08, 0.19, 0.42), smoothstep(0.10, 0.55, up));
-    c += band * dusk * dusk * (0.10 + 0.95 * pow(toward, 3.0)) * (0.18 + low);
+    c += band * dusk * dusk * (0.10 + 0.95 * pow(max(toward, 0.0), 3.0)) * (0.18 + low);
     c += vec3(0.035, 0.065, 0.160) * smoothstep(-0.24, 0.0, uSun.z) * (1.0 - dy);
     c += dy * mix(vec3(0.10, 0.27, 0.62), vec3(0.46, 0.62, 0.80), low);
 
@@ -44,12 +44,19 @@ vec3 air(vec3 d) {
     return c;
 }
 
+// The Sun has no edge to speak of: a white heart, and the air around it lit, redder the lower it stands.
+vec3 sunlight(vec3 d) {
+    float near = max(dot(d, uSun), 0.0), low = 1.0 - smoothstep(0.02, 0.35, uSun.z);
+    vec3 tint = mix(vec3(1.0, 0.95, 0.86), vec3(1.0, 0.50, 0.18), low);
+    return smoothstep(-0.03, 0.01, uSun.z) * (vec3(1.0, 0.93, 0.80) * 4.0 * smoothstep(0.99990, 0.99996, near) + tint * (0.9 * pow(near, 1400.0) + 0.30 * pow(near, 90.0)));
+}
+
 // The sky as it arrives at the shore, before the land is drawn over it.
 vec3 heavens(vec3 d, float blur) {
     vec3 c = air(d);
     float moonWash = 1.0 - 0.72 * uMoonLit * smoothstep(-0.03, 0.25, uMoon.z);
     float keep = sq(night()) * moonWash * sq(1.0 - uGlow) * exp(-0.20 * (airmass(d.z) - 1.0));
-    c += milky(d) * uMilkyGain * keep * blur;
+    c += milky(d) * uMilkyGain * keep * blur + sunlight(d);
     return c;
 }
 
@@ -89,7 +96,7 @@ void main() {
         vec2 r = vec2(noise(p * 2.1 + vec2(t, -t * 0.6)) - 0.5, noise(p * 2.7 + vec2(-t * 0.8, t) + 31.0) - 0.5);
         r += 0.5 * vec2(noise(p * 6.3 - t * 1.7) - 0.5, noise(p * 7.1 + t * 1.3 + 11.0) - 0.5);
         vec3 m = normalize(vec3(d.xy, s) + vec3(r * 0.030, abs(r.y) * 0.055) * (0.25 + s));
-        float fres = 0.10 + 0.74 * pow(1.0 - s, 3.0);
+        float fres = 0.10 + 0.74 * pow(max(1.0 - s, 0.0), 3.0);
         vec3 mir = scene(vec3(m.xy, max(m.z, 0.0)));
         c = mir * fres + vec3(0.0006, 0.0012, 0.0026);
         c += air(vec3(d.xy, 0.02)) * 0.34 * exp(-s * 55.0);      // mist along the far shore

@@ -94,7 +94,7 @@ def main():
         cam = np.stack([right, up, fwd])
         u = dict(uView=flat(cam), uHalf=[hy * w / h, hy], uSun=flat(sun), uMoon=flat(moon), uMoonLit=float(lit), uGlow=glow, uTime=g('s', 12.3), uToHorizon=flat(j), uToGalactic=flat(gal @ j.T),
                  uMilkyGain=g('milky', .30), uTexel=2 * hy / h, uLimit=g('limit', 6.3 - 3.2 * glow + 1.1 * math.log2(70 / fov) - 1.3 * lit * min(max((moon[2] + .03) / .28, 0), 1) - 7.5 * min(max((math.degrees(math.asin(sun[2])) + 15) / 15, 0), 1.4) ** 2), uPixels=w / 411, uZoom=zoom, uView2=[w, h], uWidth=1.25 * w / 411, uRed=g('red', 0),
-                 uFocus=ids.index(o['focus']) if 'focus' in o else -5, uDrawn=g('drawn', 1), uRest=g('rest', .34))
+                 uFocus=ids.index(o['focus']) if 'focus' in o else -5, uDrawn=g('drawn', 1), uRest=g('rest', .30 * (1 - min(max((math.degrees(math.asin(sun[2])) + 9) / 8, 0), 1))))
         shots.append(dict(u=u, ofDate=flat(e), planets=[], moon=dict(uRadius=float(mr), uNorth=flat(e @ np.array([0, 0, 1.])), uSunFromMoon=flat((sun * 389.2 - moon) / np.linalg.norm(sun * 389.2 - moon)))))
     stars = []
     for x, y, z, m, bv in st: stars += [x, y, z, *bv_color(None if bv == -32768 else bv / 1000), (m / 100 + 2) / 10]

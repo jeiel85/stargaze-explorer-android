@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import io.stargaze.explorer.data.prefs.UserPrefs
+import io.stargaze.explorer.data.prefs.UserSettings
 import io.stargaze.explorer.data.remote.Forecast
 import io.stargaze.explorer.data.remote.StargazingAdvisor
 import io.stargaze.explorer.data.remote.WeatherApiClient
@@ -18,6 +19,12 @@ class NightAlertWorker(context: Context, params: WorkerParameters) : CoroutineWo
     override suspend fun doWork(): Result {
         val settings = UserPrefs(applicationContext).current()
         if (!settings.alertEnabled) return Result.success()
+        val result = check(settings)
+        if (result != Result.retry() && !isStopped) AlertScheduler.scheduleFollowingNight(applicationContext, settings.alertHour)
+        return result
+    }
+
+    private suspend fun check(settings: UserSettings): Result {
         val lat = settings.lastLatitude ?: return Result.success()
         val lng = settings.lastLongitude ?: return Result.success()
 
@@ -51,6 +58,8 @@ class EventAlertWorker(context: Context, params: WorkerParameters) : CoroutineWo
         val key = inputData.getString(KEY_EVENT) ?: return Result.success()
         val title = inputData.getString(KEY_TITLE) ?: return Result.success()
         val message = inputData.getString(KEY_MESSAGE) ?: return Result.success()
+        // The device may have been off or asleep for hours or days since the evening this was meant for.
+        if (System.currentTimeMillis() > inputData.getLong(KEY_UNTIL, Long.MAX_VALUE)) return Result.success()
         // The user may have unsubscribed after this work was queued and before it was cancelled.
         if (key !in UserPrefs(applicationContext).current().subscribedEvents) return Result.success()
         StargazeNotifier.post(applicationContext, StargazeNotifier.eventNotificationId(key), title, message)
@@ -61,5 +70,6 @@ class EventAlertWorker(context: Context, params: WorkerParameters) : CoroutineWo
         const val KEY_EVENT = "event_key"
         const val KEY_TITLE = "title"
         const val KEY_MESSAGE = "message"
+        const val KEY_UNTIL = "until"
     }
 }
