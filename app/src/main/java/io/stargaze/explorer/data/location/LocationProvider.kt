@@ -27,15 +27,17 @@ data class ResolvedLocation(
     val displayName: String,
 )
 
+/**
+ * Asks for the approximate position only. A few kilometres move the stars by a few hundredths of a
+ * degree, so the sky needs no precise location.
+ */
 object LocationProvider {
 
     private const val TAG = "LocationProvider"
     private const val GEOCODE_TIMEOUT_MS = 10_000L
 
     fun hasLocationPermission(context: Context): Boolean {
-        val fine = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
-        val coarse = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
-        return fine || coarse
+        return ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
     }
 
     @SuppressLint("MissingPermission")
@@ -43,16 +45,10 @@ object LocationProvider {
         if (!hasLocationPermission(context)) return null
 
         val client = LocationServices.getFusedLocationProviderClient(context.applicationContext)
-        val priority = if (ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
-            Priority.PRIORITY_HIGH_ACCURACY
-        } else {
-            Priority.PRIORITY_BALANCED_POWER_ACCURACY
-        }
-
         val location: Location? = try {
             val request = CurrentLocationRequest.Builder()
-                .setPriority(priority)
-                .setMaxUpdateAgeMillis(60_000L)
+                .setPriority(Priority.PRIORITY_BALANCED_POWER_ACCURACY)
+                .setMaxUpdateAgeMillis(600_000L)
                 .build()
             client.getCurrentLocation(request, null).await()
         } catch (e: CancellationException) {
@@ -132,5 +128,5 @@ object LocationProvider {
     }
 
     private fun defaultLabel(lat: Double, lng: Double): String =
-        String.format(Locale.KOREAN, "위도 %.3f, 경도 %.3f", lat, lng)
+        String.format(Locale.KOREAN, "위도 %.1f, 경도 %.1f", lat, lng)
 }

@@ -36,9 +36,6 @@ interface StargazingPlaceDao {
     @Query("SELECT * FROM stargazing_places WHERE id = :placeId")
     suspend fun getPlaceById(placeId: Int): StargazingPlace?
 
-    @Query("UPDATE stargazing_places SET ratingSum = ratingSum + :rating, ratingCount = ratingCount + 1 WHERE id = :placeId")
-    suspend fun addReviewRating(placeId: Int, rating: Float)
-
     @Query(
         "UPDATE stargazing_places SET name = :name, address = :address, " +
             "description = :description, lightPollution = :lightPollution, " +
@@ -67,11 +64,14 @@ interface StargazingPlaceDao {
 
 @Dao
 interface PlaceReviewDao {
-    @Query("SELECT * FROM place_reviews WHERE placeId = :placeId ORDER BY timestamp DESC")
-    fun getReviewsByPlaceId(placeId: Int): Flow<List<PlaceReview>>
+    @Query("SELECT * FROM place_reviews ORDER BY timestamp DESC")
+    fun getAllReviews(): Flow<List<PlaceReview>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertReview(review: PlaceReview)
+
+    @Delete
+    suspend fun deleteReview(review: PlaceReview)
 
     @Query("DELETE FROM place_reviews WHERE authorName IN (:authors)")
     suspend fun deleteReviewsByAuthors(authors: List<String>): Int
@@ -79,8 +79,8 @@ interface PlaceReviewDao {
 
 /**
  * The community tab was removed: posts never left the device, so there was no community.
- * The table stays (dropping it would bump the schema and wipe user data through the
- * destructive migration); only clean-up queries remain.
+ * The table stays because posts written before the removal are still the user's; only
+ * clean-up queries remain.
  */
 @Dao
 interface CommunityPostDao {

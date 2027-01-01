@@ -1,118 +1,74 @@
 # 별자리 탐험
 
-별자리 그림 지도, 구름량 기반 관측 안내, 별자리 도감, 사진 관측 일기를 묶은 Android 별자리 앱입니다. 계정이나 서버 없이 기록을 기기에만 저장하고, 날씨는 Open-Meteo에서 받아 옵니다. 화면 문구는 한국어만 제공합니다.
+휴대전화를 하늘로 들면 그 방향의 별과 별자리를 제자리에 그려 주는 Android 앱입니다. 지금 있는 곳과 시각으로 별의 방위와 고도를 계산하고, 오늘 밤 안내, 여든여덟 별자리 도감, 관측 일기, 관측 명소를 같은 하늘 위에 얹었습니다. 계정이나 서버 없이 기록은 기기에만 저장합니다. 화면 글은 한국어만 있습니다.
 
-[공개 페이지](https://jeiel85.github.io/stargaze-explorer-android/) · [개인정보 처리방침](https://jeiel85.github.io/stargaze-explorer-android/privacy.html)
+[소개 페이지](https://jeiel85.github.io/stargaze-explorer-android/) · [개인정보 처리방침](https://jeiel85.github.io/stargaze-explorer-android/privacy.html)
 
-## 무엇을 하는 앱인가요?
+## 화면
 
-별 보기를 막 시작한 사용자가 "오늘 밤 볼 만한지, 무엇을 볼지"를 빠르게 정하고 본 것을 기록하도록 돕습니다. 현재 위치나 앱에 담긴 관측 명소의 구름량·기온을 받아 정해진 규칙으로 관측 등급과 옷차림을 안내하고, 관측 기록과 사진은 Room DB와 앱 저장 공간에 보관합니다.
-
-## 주요 기능
-
-- 별자리 그림 지도: 대표 별자리 9개의 약식 그림을 손으로 끌어 살펴보고, 누르면 계절·밝은 별·신화를 봅니다. 카메라 화면(CameraX)을 배경으로 깔 수 있습니다.
-- 별자리 도감: 별자리 카드를 누르면 계절, 가장 밝은 별, 설명, 신화를 보여 주고, 기록을 남긴 별자리는 표시됩니다.
-- 관측 일기장: 별자리, 장소, 하늘 상태, 별점, 메모, 사진을 기록하고 고치거나 지울 수 있습니다. 사진은 시스템 사진 선택 도구로 고르거나 카메라로 찍어 앱 저장 공간(`files/journal_photos`)에 복사해 둡니다.
-- 관측 명소: 강릉 안반데기, 화악산 쌈지공원, 양평 벗고개 터널, 태백 함백산 만항재의 정보와 내 별점·후기(기기에만 저장).
-- 구름량 기반 관측 안내: Open-Meteo의 현재 구름량·기온으로 만든 규칙 기반 문구입니다. 날씨를 받지 못하면 실패 상태와 '다시 시도'를 보여 줍니다.
-- 맑은 밤 알림: 켜 두면 WorkManager가 매일 정한 시각 무렵 마지막으로 본 위치의 구름량을 확인하고, 30% 이하일 때만 알림을 보냅니다.
-- 유성우 알림: 주요 유성우 7개의 다음 극대 시각을 기기에서 계산해 보여 주고, 전날 저녁 19시 알림을 예약할 수 있습니다.
+| 탭 | 하는 일 |
+| --- | --- |
+| 하늘 | 방향 센서나 손으로 둘러보는 실제 하늘. 가운데 온 별자리의 선을 긋고 이름을 보여 줍니다. 시각 눈금을 끌면 하늘이 돕니다. |
+| 오늘 밤 | 별이 보이는 시각, 달, 시간별 구름, 보이는 행성과 별자리, 유성우, 알림과 화면 설정 |
+| 도감 | 여든여덟 별자리를 실제 별 배치로. 기록한 별자리는 금빛 |
+| 일기 | 사진과 메모. 기록에서 그날 그 시각의 하늘을 다시 엽니다. |
+| 명소 | 국내 여덟 곳을 오늘 밤 구름이 적은 순서로 |
 
 ### 하지 않는 것
 
-- AR이 아닙니다. 별자리 그림은 기기 방향 센서(자이로·나침반)를 쓰지 않으며 실제 하늘 위치와 맞춰지지 않습니다. 카메라 화면은 배경일 뿐입니다.
-- AI 모델을 쓰지 않습니다. 관측 안내는 `StargazingAdvisor`의 고정 규칙으로 만듭니다.
-- 커뮤니티·동기화·로그인이 없습니다. 예전 버전의 커뮤니티 탭과 '동기화' 버튼은 실제로는 기기 밖으로 아무것도 보내지 않는 흉내였기 때문에 1.3에서 없앴습니다.
-- 일식·월식·행성 현상 일정은 제공하지 않습니다.
-
-## 앱 화면 구성
-
-| 탭 | 역할 |
-| --- | --- |
-| 별자리 지도 | 별자리 그림, 현재 날씨, 오늘 밤 관측 안내 |
-| 나의 도감 | 별자리 도감, 관측 일기 작성·수정·삭제 |
-| 관측 명소 | 국내 관측 명소 정보와 내 후기 |
-| 프로필·알림 | 닉네임·아이콘, 맑은 밤 알림, 유성우 알림 |
+- 카메라 화면 위에 겹쳐 그리지 않습니다. 밤하늘은 카메라에 거의 잡히지 않아 하늘을 직접 그립니다.
+- 인공위성, 혜성, 소행성, 일식·월식은 보여 주지 않습니다.
+- 계정, 동기화, 커뮤니티, AI 모델이 없습니다.
 
 ## 구조
 
+MVVM입니다. 계산(`astro`, `sky`)은 Android 화면과 떼어 놓아 단위 시험으로 알려진 값과 대조합니다.
+
 | 패키지 | 책임 |
 | --- | --- |
-| `ui/screens`, `ui/viewmodel` | Compose 화면과 화면 상태(`MainViewModel`) |
-| `data/local`, `data/model`, `data/repository` | Room DB(일기·명소·후기)와 저장소 |
-| `data/remote` | Open-Meteo 호출(`WeatherApiClient`), 규칙 기반 안내(`StargazingAdvisor`) |
-| `data/astro` | 유성우 극대 시각 계산(`MeteorShowerCalendar`) |
-| `data/photo` | 일기 사진 파일 보관(`JournalPhotoStore`) |
-| `data/prefs` | 프로필·알림 설정(DataStore, `UserPrefs`) |
-| `data/location` | 현재 위치와 지명(`LocationProvider`) |
-| `notify` | 알림 표시와 WorkManager 예약(`StargazeNotifier`, `AlertScheduler`, `AlertWorkers`) |
+| `astro` | 시각·좌표 변환, 해·달·행성의 자리, 하룻밤의 경계. Android에 기대지 않습니다. |
+| `sky` | 별 목록(`SkyCatalog`), 카메라와 투영(`SkyCamera`), 방향 센서(`SkyPose`), 시계와 시선(`SkyController`), OpenGL 그리기(`SkyRenderer`) |
+| `ui` | 화면(`App`, `ui/sky`, `ui/pages`)과 상태(`SkyModel`), 오늘 밤 계획(`Tonight`) |
+| `data` | Room 일기·명소·후기, 설정(DataStore), 사진 파일, 구름 예보(Open-Meteo), 위치, 유성우 달력 |
+| `notify` | 알림과 WorkManager 예약 |
 
-유성우 극대 시각은 국제유성기구(IMO) 유성우 달력(2026·2027년판) 표 5의 태양황경 값과 Meeus의 저정밀 태양 위치식으로 계산합니다. 단위 테스트가 두 해의 IMO 발표 시각과 대조합니다.
+하늘은 `app/src/main/assets/sky`의 GLSL ES 3.00 셰이더로 그립니다. 같은 셰이더를 PC에서도 그려 볼 수 있습니다.
 
-Room DB는 스키마 버전 1에 `fallbackToDestructiveMigration()`을 쓰고 있어, 스키마를 바꾸면 사용자 기록이 지워집니다. 그래서 쓰지 않는 `isSynced` 열과 `community_posts` 테이블을 그대로 두었습니다. 스키마를 바꿀 때는 먼저 마이그레이션을 추가해야 합니다.
+```powershell
+python tools/sky/preview.py sky.png 560x1000 t:2027-08-06T22:30,az:190,alt:24,fov:75
+```
 
-## 기술 스택
+### 지킬 것
 
-| 영역 | 사용 기술 |
+- Room 이름 `star_guide_database`, DataStore `user_prefs`, SharedPreferences `stargaze_prefs`, 알림 채널과 WorkManager 작업 이름은 이미 설치한 사람들의 기록과 설정이 걸려 있으므로 바꾸지 않습니다.
+- 스키마를 바꿀 때는 마이그레이션을 쓰고 `CarryOverTest`에 더합니다. 기록을 지우는 대비책(`fallbackToDestructiveMigration`)은 넣지 않습니다.
+- 위치는 대략적인 위치(`ACCESS_COARSE_LOCATION`)만 씁니다.
+
+## 별 자료
+
+`tools/sky`가 앱이 읽는 `stars.bin`과 `figures.txt`를 만듭니다. 출처와 라이선스는 [NOTICE.md](NOTICE.md)에 있습니다.
+
+| 파일 | 내용 |
 | --- | --- |
-| 언어/UI | Kotlin, Jetpack Compose, Material 3 |
-| 아키텍처 | ViewModel, StateFlow, Coroutines |
-| 로컬 저장소 | Room, KSP, DataStore Preferences |
-| 백그라운드 | WorkManager |
-| 카메라 | CameraX(배경 화면), 시스템 카메라 앱(일기 사진) |
-| 네트워크 | Retrofit, OkHttp, Moshi |
-| 이미지 | Coil |
-| 날씨·위치 | Open-Meteo API, Google Play services Location |
-| 테스트 | JUnit, Robolectric, Roborazzi, Compose UI Test |
+| `fetch.py` | 위키데이터에서 6.5등급까지의 별을 받음 |
+| `extra.txt` | 위키데이터에 V등급이 없어 빠진 밝은 별 |
+| `constellations.txt`, `names.txt`, `deepsky.txt` | 직접 쓴 별자리 선과 설명, 우리말 별 이름, 성운·성단 |
+| `build.py` | 위를 이어 앱 자료를 만듦 |
+| `milkyway.py`, `moon.py` | 은하수와 달 그림을 그림 |
 
-## 로컬 실행
+## 빌드와 시험
 
-### 요구 사항
-
-- Android Studio Ladybug 이상 권장
-- JDK 21
-- Android SDK 36
-
-### 실행 절차
+JDK 21과 Android SDK 36이 필요합니다. API 키는 없습니다.
 
 ```powershell
-git clone https://github.com/jeiel85/stargaze-explorer-android.git
-cd stargaze-explorer-android
-.\gradlew.bat assembleDebug
+.\gradlew.bat testDebugUnitTest assembleDebug
 ```
 
-Android Studio에서 열어 Gradle Sync를 마친 뒤 `app` 구성을 실행하면 됩니다.
+시험판은 패키지 이름에 `.debug`가 붙어 배포판과 나란히 깔립니다.
 
-API 키나 `.env` 파일은 필요 없습니다.
-
-### 테스트
-
-```powershell
-.\gradlew.bat testDebugUnitTest
-```
-
-## 릴리즈 산출물 만들기
-
-Play Console 업로드용 AAB와 릴리즈 노트는 다음 명령으로 만들고 바탕화면에 복사할 수 있습니다.
+Play Console용 AAB와 릴리스 노트는 다음으로 만들어 바탕화면에 복사합니다.
 
 ```powershell
 .\gradlew.bat bundleRelease
 powershell -ExecutionPolicy Bypass -File scripts\export-play-store-release.ps1
 ```
-
-스크립트는 `app/build.gradle.kts`의 `versionName`과 `versionCode`를 읽어 다음 형식으로 내보냅니다.
-
-- `StargazeExplorer-v<version>-vc<code>.aab`
-- `StargazeExplorer-v<version>-vc<code>-release-notes.txt`
-
-## 개인정보
-
-관측 일기, 사진, 후기, 설정은 기기의 앱 저장 공간에만 있으며(별도 암호화 없음, 클라우드 백업 제외), 외부로 나가는 것은 날씨 조회를 위해 Open-Meteo로 보내는 반올림한 좌표뿐입니다. 자세한 내용은 [개인정보 처리방침](https://jeiel85.github.io/stargaze-explorer-android/privacy.html)을 따릅니다.
-
-## 남은 제품 결정
-
-- 실제 AR(방향 센서로 하늘과 맞추기)을 만들지, 지금처럼 그림 지도로 둘지
-- 서버가 있는 커뮤니티를 만들지
-- 생성형 AI 안내를 넣는다면 키를 앱에 넣지 않도록 서버를 거치는 방식
-- 영어 화면 제공 여부(지금은 한국어만 있음)
-- 일식·월식 등 다른 천문 현상 일정

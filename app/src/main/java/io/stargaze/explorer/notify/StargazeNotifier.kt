@@ -11,15 +11,18 @@ import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import io.stargaze.explorer.MainActivity
+import io.stargaze.explorer.R
 
 object StargazeNotifier {
 
     private const val TAG = "StargazeNotifier"
     private const val CHANNEL_ID = "stargazing_alerts_channel_id"
 
-    /** False when the permission is missing or the user turned the app's notifications off. */
-    fun canPost(context: Context): Boolean =
-        NotificationManagerCompat.from(context).areNotificationsEnabled()
+    /** False when the permission is missing or the user turned the app's notifications, or this kind of them, off. */
+    fun canPost(context: Context): Boolean {
+        val manager = NotificationManagerCompat.from(context)
+        return manager.areNotificationsEnabled() && manager.getNotificationChannelCompat(CHANNEL_ID)?.importance != NotificationManagerCompat.IMPORTANCE_NONE
+    }
 
     /**
      * Shows a notification.
@@ -47,7 +50,7 @@ object StargazeNotifier {
         )
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.star_big_on)
+            .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(title)
             .setContentText(message)
             .setStyle(NotificationCompat.BigTextStyle().bigText(message))
@@ -66,6 +69,5 @@ object StargazeNotifier {
     }
 
     const val ID_NIGHT_ALERT = 1001
-    const val ID_CONDITIONS_NOW = 1002
     fun eventNotificationId(key: String): Int = 2000 + (key.hashCode() and 0x7FFF)
 }
