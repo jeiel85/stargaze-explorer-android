@@ -79,17 +79,25 @@ class PagesShot {
     @Test fun journal() { val m = model(); nights(m); shot("journal", "bg1") { JournalPage(m, m.catalog.value!!, {}, {}, {}) } }
     @Test fun editor() { val m = model(); shot("editor", "bg1") { EntryEditor(m, m.catalog.value!!, Draft(null, "오리온자리", 1799500000000L, "서울", null), { _, _ -> }) {} } }
     @Test fun places() { val m = model(); shot("places", "bg1") { PlacesPage(m) {} } }
-    @Test fun sky() = overhead("sky", 46.0, 92f, "bg2", false)
-    @Test fun story() = overhead("story", 43.5, 70.4f, "bg3", true)
+    @Test fun summer() = overhead("summer", SUMMER, 190.0, 21.0, 84f, "bg4", "Sgr")
+    @Test fun dusk() = overhead("dusk", DUSK, 290.0, 24.0, 84f, "bg5", "Cyg")
+    @Test fun red() = overhead("summer_red", SUMMER, 190.0, 21.0, 84f, "bg6", "Sgr")
+    @Test fun sky() = overhead("sky", ORION, 176.0, 46.0, 92f, "bg2", "Ori")
+    @Test fun story() = overhead("story", ORION, 176.0, 43.5, 70.4f, "bg3", "Ori", open = true)
 
     /** The same view tools/sky/shots.sh painted the background with. */
-    private fun overhead(name: String, altitude: Double, fov: Float, bg: String, open: Boolean) {
-        val m = model(); val c = m.controller; val sky = m.catalog.value!!; c.chosenTime = ORION
-        c.lookToward(176.0, altitude, fov)
-        repeat(400) { c.step(0.016, ORION, Site(37.57, 126.98), null, 411.0 / 892, sky, 0.12f, false) }
-        check(sky.constellations[c.focus].id == "Ori")
-        shot(name, bg) { SkyScreen(m, sky, true, { false }, if (open) sky["Ori"] else null, {}, {}, {}, {}) }
+    private fun overhead(name: String, time: Long, azimuth: Double, altitude: Double, fov: Float, bg: String, focus: String, open: Boolean = false) {
+        val m = model(); val c = m.controller; val sky = m.catalog.value!!; c.chosenTime = time
+        c.lookToward(azimuth, altitude, fov)
+        repeat(400) { c.step(0.016, time, Site(37.57, 126.98), null, 411.0 / 892, sky, 0.12f, false) }
+        check(sky.constellations[c.focus].id == focus) { "$name: ${sky.constellations[c.focus].id}" }
+        shot(name, bg) { SkyScreen(m, sky, true, { false }, if (open) sky[focus] else null, {}, {}, {}, {}) }
     }
 
-    private companion object { const val ORION = 1_799_588_400_000L }     // 2027-01-10 22:40 in Korea
+    /** Hours in Korea. */
+    private companion object {
+        const val ORION = 1_799_588_400_000L      // 2027-01-10 22:40
+        const val SUMMER = 1_817_559_000_000L     // 2027-08-06 22:30
+        const val DUSK = 1_799_141_160_000L       // 2027-01-05 18:26
+    }
 }

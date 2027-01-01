@@ -1,6 +1,6 @@
 # Play Console listing (English / en-US)
 
-> For 2.0.0. Editing this file does not change Play Console.
+> For 2.0.0. Editing this file does not change Play Console. As of 2027-01-01 the console has Korean only, so this text is not on the store.
 
 ## App name (max 30 chars)
 Stargaze Explorer
@@ -9,12 +9,12 @@ Stargaze Explorer
 Hold your phone to the sky and see its stars and constellations in place.
 
 ## Full description (max 4,000 chars)
-Hold your phone up and the stars and constellations in that direction appear on screen. Their azimuth and height are worked out from your place and the time, so Orion on screen is where Orion really is. On devices without the sensors you can drag the sky by hand. The app's text is in Korean only.
+Hold your phone up and the stars and constellations in that direction appear on screen. Their azimuth and height are worked out from your place and the time, and the sky follows your device's direction sensors. If it looks off, turn the device in a figure eight a few times to settle the compass. You can also drag the sky by hand, so it works on devices without those sensors. The app's text is in Korean only.
 
 Sky
 · Stars to magnitude 6.5, all 88 constellations, the planets from Mercury to Saturn, the Moon and the Sun.
 · Put a constellation in the middle and its lines are drawn and its name appears.
-· Drag the hours to turn the sky, or pick a date to see another season.
+· Drag the hours to turn the sky and watch dusk and dawn change its colour, or pick a date to see another season.
 · Tap a star or planet for its name, brightness and direction.
 · Choose city, suburb or mountain darkness to change how many stars show.
 · A red screen keeps your eyes used to the dark.

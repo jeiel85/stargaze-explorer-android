@@ -28,14 +28,16 @@ def radius(m):
 
 def figure(size, scale, cx, cy, width, tilt=-12):
     """투명한 바탕에 금빛 선과 별"""
-    at = place(scale, cx, cy, tilt); line = Image.new('L', (size, size)); d = ImageDraw.Draw(line)
+    at = place(scale, cx, cy, tilt); k3 = 3; line = Image.new('L', (size * k3, size * k3)); d = ImageDraw.Draw(line)      # 세 배로 그려 줄여야 선 가장자리에 계단이 없다
     for l in LINES:
         (x0, y0, *_), (x1, y1, *_) = at[l.split('-')[0]], at[l.split('-')[1]]; n = math.hypot(x1 - x0, y1 - y0)
         gap = [radius(at[k][2]) * width * 1.9 for k in l.split('-')]
         if n < sum(gap) * 1.15: continue
         ends = [(x0 + (x1 - x0) * gap[0] / n, y0 + (y1 - y0) * gap[0] / n), (x1 - (x1 - x0) * gap[1] / n, y1 - (y1 - y0) * gap[1] / n)]; h = width * .38
+        ends = [(x * k3, y * k3) for x, y in ends]; h *= k3
         d.line([*ends[0], *ends[1]], fill=255, width=round(h * 2))
         for x, y in ends: d.ellipse((x - h, y - h, x + h, y + h), fill=255)
+    line = line.resize((size, size), Image.LANCZOS)
     rgb = np.zeros((size, size, 3)); alpha = np.zeros((size, size))
     L = np.asarray(line) / 255.; G = np.asarray(line.filter(ImageFilter.GaussianBlur(width * 2.2))) / 255.
     for a, c in ((G * .55, (246, 200, 120)), (L, (250, 220, 154))):
