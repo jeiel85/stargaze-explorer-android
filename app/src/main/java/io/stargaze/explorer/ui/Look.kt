@@ -29,6 +29,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -54,12 +55,15 @@ val LocalInk = staticCompositionLocalOf { Ink(false) }
 val Hahmlet = FontFamily(Font(R.font.hahmlet_regular, FontWeight.Normal))
 val Sans = FontFamily(Font(R.font.sans_light, FontWeight.Light), Font(R.font.sans_regular, FontWeight.Normal))
 
+/** Keeps Korean words in one piece at line ends where the system can (Android 13 and later). */
+private val WHOLE_WORDS = LineBreak(LineBreak.Strategy.HighQuality, LineBreak.Strictness.Normal, LineBreak.WordBreak.Phrase)
+
 object Type {
     val name = TextStyle(fontFamily = Hahmlet, fontSize = 34.sp, lineHeight = 42.sp)
     val title = TextStyle(fontFamily = Hahmlet, fontSize = 25.sp, lineHeight = 34.sp)
     val head = TextStyle(fontFamily = Hahmlet, fontSize = 18.sp, lineHeight = 26.sp)
-    val body = TextStyle(fontFamily = Sans, fontSize = 15.sp, lineHeight = 24.sp)
-    val small = TextStyle(fontFamily = Sans, fontSize = 13.sp, lineHeight = 19.sp)
+    val body = TextStyle(fontFamily = Sans, fontSize = 15.sp, lineHeight = 24.sp, lineBreak = WHOLE_WORDS)
+    val small = TextStyle(fontFamily = Sans, fontSize = 13.sp, lineHeight = 19.sp, lineBreak = WHOLE_WORDS)
     val action = TextStyle(fontFamily = Sans, fontSize = 15.sp, lineHeight = 20.sp)
 }
 

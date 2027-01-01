@@ -33,6 +33,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -44,6 +45,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.input.pointer.util.VelocityTracker
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.stargaze.explorer.astro.Horizontal
@@ -71,11 +73,13 @@ fun SkyScreen(
 ) {
     val c = model.controller; val ink = LocalInk.current
     val place by model.place.collectAsState()
+    var head by remember { mutableIntStateOf(0) }; var words by remember { mutableIntStateOf(0) }; var hours by remember { mutableIntStateOf(0) }      // heights of the controls, kept clear of names
     Box(Modifier.fillMaxSize()) {
+        SkyLabels(c, catalog, { head }, { words + hours })
         Box(Modifier.fillMaxSize().skyGestures(c, catalog))
         Box(Modifier.fillMaxWidth().height(150.dp).background(Brush.verticalGradient(listOf(ink.night.copy(alpha = 0.55f), Color.Transparent))))
 
-        Row(Modifier.fillMaxWidth().statusBarsPadding().padding(start = 22.dp, end = 14.dp, top = 8.dp), verticalAlignment = Alignment.Top) {
+        Row(Modifier.fillMaxWidth().onSizeChanged { head = it.height }.statusBarsPadding().padding(start = 22.dp, end = 14.dp, top = 8.dp), verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1f)) {
                 Text(place.name, Modifier.defaultMinSize(minHeight = 40.dp).clickable(onClickLabel = "장소 바꾸기", onClick = onPlace).padding(top = 10.dp), style = Type.head, color = ink.star, maxLines = 1)
                 ShownTime(model, onTime)
@@ -89,9 +93,9 @@ fun SkyScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             AnimatedContent(story, transitionSpec = { fadeIn(tween(400)) togetherWith fadeOut(tween(200)) }, label = "story") { s ->
-                if (s != null) Story(model, catalog, s, onClose = { onStory(null) }, onRecord) else InView(model, catalog, needsCalibration, onStory, onRecord)
+                if (s != null) Story(model, catalog, s, { words = it }, onClose = { onStory(null) }, onRecord) else InView(model, catalog, needsCalibration, { words = it }, onStory, onRecord)
             }
-            TimeRuler(c, place.site)
+            Box(Modifier.onSizeChanged { hours = it.height }) { TimeRuler(c, place.site) }
         }
     }
     BackHandler(story != null) { onStory(null) }
@@ -135,30 +139,32 @@ private fun Modifier.skyGestures(c: SkyController, catalog: SkyCatalog) = pointe
 
 /** The name of whatever stands in the middle, or of what was tapped. */
 @Composable
-private fun InView(model: SkyModel, catalog: SkyCatalog, needsCalibration: () -> Boolean, onStory: (Constellation?) -> Unit, onRecord: (String) -> Unit) {
+private fun InView(model: SkyModel, catalog: SkyCatalog, needsCalibration: () -> Boolean, onHeight: (Int) -> Unit, onStory: (Constellation?) -> Unit, onRecord: (String) -> Unit) {
     val c = model.controller; val ink = LocalInk.current
     val picked = c.picked; val wanted = c.wanted
     val figure = c.focus.takeIf { it >= 0 }?.let { catalog.constellations[it] }
     Column(Modifier.fillMaxWidth().heightIn(min = 148.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Bottom) {
-        when {
-            wanted != null -> {
-                Text("${wanted.title(catalog)} 쪽으로 돌려 보세요", style = Type.head, color = ink.star, textAlign = TextAlign.Center)
-                Act("그만 찾기") { c.stopSeeking() }
-            }
-            picked != null && picked !is Mark.Figure -> Picked(model, catalog, picked, onStory)
-            figure != null -> AnimatedContent(figure, transitionSpec = { fadeIn(tween(700, 150)) togetherWith fadeOut(tween(200)) }, label = "figure") { f ->
-                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(f.korean, style = Type.name, color = ink.gold)
-                    Row(horizontalArrangement = Arrangement.spacedBy(28.dp)) {
-                        Act("이야기", main = true) { onStory(f) }
-                        Act("기록하기") { onRecord(f.korean) }
+        Column(Modifier.fillMaxWidth().onSizeChanged { onHeight(it.height) }, horizontalAlignment = Alignment.CenterHorizontally) {
+            when {
+                wanted != null -> {
+                    Text("${wanted.title(catalog)} 쪽으로 돌려 보세요", style = Type.head, color = ink.star, textAlign = TextAlign.Center)
+                    Act("그만 찾기") { c.stopSeeking() }
+                }
+                picked != null && picked !is Mark.Figure -> Picked(model, catalog, picked, onStory)
+                figure != null -> AnimatedContent(figure, transitionSpec = { fadeIn(tween(700, 150)) togetherWith fadeOut(tween(200)) }, label = "figure") { f ->
+                    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(f.korean, style = Type.name, color = ink.gold)
+                        Row(horizontalArrangement = Arrangement.spacedBy(28.dp)) {
+                            Act("이야기", main = true) { onStory(f) }
+                            Act("기록하기") { onRecord(f.korean) }
+                        }
                     }
                 }
+                else -> Text(
+                    if (c.aiming && needsCalibration()) "방향이 어긋나 보이면 기기를 8자로 몇 번 돌려 주세요" else if (c.aiming) "별자리 쪽으로 천천히 돌려 보세요" else "끌어서 하늘을 둘러보세요",
+                    Modifier.padding(horizontal = 32.dp, vertical = 18.dp), style = Type.body, color = ink.quiet, textAlign = TextAlign.Center,
+                )
             }
-            else -> Text(
-                if (c.aiming && needsCalibration()) "방향이 어긋나 보이면 기기를 8자로 몇 번 돌려 주세요" else if (c.aiming) "별자리 쪽으로 천천히 돌려 보세요" else "끌어서 하늘을 둘러보세요",
-                Modifier.padding(horizontal = 32.dp, vertical = 18.dp), style = Type.body, color = ink.quiet, textAlign = TextAlign.Center,
-            )
         }
     }
 }
@@ -190,14 +196,14 @@ private fun Picked(model: SkyModel, catalog: SkyCatalog, m: Mark, onStory: (Cons
 
 /** A constellation's page: the sky stays open above it. */
 @Composable
-private fun Story(model: SkyModel, catalog: SkyCatalog, f: Constellation, onClose: () -> Unit, onRecord: (String) -> Unit) {
+private fun Story(model: SkyModel, catalog: SkyCatalog, f: Constellation, onHeight: (Int) -> Unit, onClose: () -> Unit, onRecord: (String) -> Unit) {
     val ink = LocalInk.current; val c = model.controller
     val place by model.place.collectAsState(); val logs by model.logs.collectAsState()
     val shown = c.chosenTime ?: System.currentTimeMillis()
     val night = remember(place, shown / 3_600_000L) { Night.around(shown, place.site) }
     val showing = remember(night, f) { night.showingJ2000(f.direction, 15.0) }
     val records = logs.count { catalog.named(it.constellationName) === f }
-    Column(Modifier.widthIn(max = 620.dp).fillMaxWidth().heightIn(max = 330.dp).verticalScroll(rememberScrollState()).padding(horizontal = 28.dp)) {
+    Column(Modifier.widthIn(max = 620.dp).fillMaxWidth().heightIn(max = 330.dp).onSizeChanged { onHeight(it.height) }.verticalScroll(rememberScrollState()).padding(horizontal = 28.dp)) {
         Text(f.korean, style = Type.name, color = ink.gold)
         Text("${f.latin} · ${f.id}", style = Type.small, color = ink.quiet)
         Spacer(Modifier.height(10.dp))

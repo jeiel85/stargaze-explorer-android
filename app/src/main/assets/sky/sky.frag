@@ -48,7 +48,7 @@ vec3 air(vec3 d) {
 vec3 heavens(vec3 d, float blur) {
     vec3 c = air(d);
     float moonWash = 1.0 - 0.72 * uMoonLit * smoothstep(-0.03, 0.25, uMoon.z);
-    float keep = night() * moonWash * sq(1.0 - uGlow) * exp(-0.20 * (airmass(d.z) - 1.0));
+    float keep = sq(night()) * moonWash * sq(1.0 - uGlow) * exp(-0.20 * (airmass(d.z) - 1.0));
     c += milky(d) * uMilkyGain * keep * blur;
     return c;
 }

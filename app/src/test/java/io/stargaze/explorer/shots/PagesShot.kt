@@ -27,7 +27,6 @@ import io.stargaze.explorer.ui.pages.EntryEditor
 import io.stargaze.explorer.ui.pages.JournalPage
 import io.stargaze.explorer.ui.pages.PlacesPage
 import io.stargaze.explorer.ui.pages.TonightPage
-import io.stargaze.explorer.ui.sky.SkyLabels
 import io.stargaze.explorer.ui.sky.SkyScreen
 import org.junit.Assume.assumeTrue
 import org.junit.Before
@@ -60,6 +59,13 @@ class PagesShot {
         return m
     }
 
+    private fun nights(m: SkyModel) {
+        m.saveEntry(null, "거문고자리", 1786540200000L, "영양 반딧불이천문대", "베가가 머리 바로 위에 있었다. 유성 세 개.", 5f, "맑음", null, Site(36.8, 129.2))
+        m.saveEntry(null, "카시오페이아자리", 1794051600000L, "양평 벗고개터널", "달이 밝아서 W만 겨우 이었다.", 3f, "구름 조금", null, Site(37.5, 127.4))
+        m.saveEntry(null, "오리온자리", 1799500000000L, "강릉 안반데기", "삼태성이 또렷했다. 대성운도 뿌옇게 보였다.", 4f, "맑음", null, Site(37.6, 128.7))
+        Thread.sleep(500)
+    }
+
     private fun shot(name: String, bg: String, scroll: Int = 0, content: @Composable () -> Unit) {
         val b = BitmapFactory.decodeFile("$out/$bg.png").asImageBitmap()
         rule.setContent { NightTheme(name.endsWith("red")) { Box(Modifier.fillMaxSize()) { Image(b, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop); content() } } }
@@ -69,20 +75,20 @@ class PagesShot {
     }
 
     @Test fun tonight() { val m = model(); shot("tonight", "bg1", 3) { TonightPage(m, m.catalog.value!!, { _, _ -> }, {}, {}, {}) } }
-    @Test fun atlas() { val m = model(); m.saveEntry(null, "오리온자리", 1799500000000L, "강릉 안반데기", "삼태성이 또렷했다. 대성운도 뿌옇게 보였다.", 4f, "맑음", null, Site(37.6, 128.7)); Thread.sleep(500); shot("atlas", "bg1") { AtlasPage(m, m.catalog.value!!) {} } }
-    @Test fun journal() { val m = model(); m.saveEntry(null, "오리온자리", 1799500000000L, "강릉 안반데기", "삼태성이 또렷했다. 대성운도 뿌옇게 보였다.", 4f, "맑음", null, Site(37.6, 128.7)); Thread.sleep(500); shot("journal", "bg1") { JournalPage(m, m.catalog.value!!, {}, {}, {}) } }
+    @Test fun atlas() { val m = model(); nights(m); shot("atlas", "bg1") { AtlasPage(m, m.catalog.value!!) {} } }
+    @Test fun journal() { val m = model(); nights(m); shot("journal", "bg1") { JournalPage(m, m.catalog.value!!, {}, {}, {}) } }
     @Test fun editor() { val m = model(); shot("editor", "bg1") { EntryEditor(m, m.catalog.value!!, Draft(null, "오리온자리", 1799500000000L, "서울", null), { _, _ -> }) {} } }
     @Test fun places() { val m = model(); shot("places", "bg1") { PlacesPage(m) {} } }
-    @Test fun sky() {
-        val m = model(); val c = m.controller; c.chosenTime = ORION
-        c.lookToward(178.0, 39.0, 92f)
-        repeat(400) { c.step(0.016, ORION, Site(37.57, 126.98), null, 411.0 / 892, m.catalog.value!!, 0.12f, false) }
-        shot("sky", "bg2") { SkyLabels(c, m.catalog.value!!); SkyScreen(m, m.catalog.value!!, true, { false }, null, {}, {}, {}, {}) }
-    }
-    @Test fun story() {
-        val m = model(); val c = m.controller; c.chosenTime = ORION; val ori = m.catalog.value!!["Ori"]!!
-        c.lookToward(178.0, 39.0, 92f); repeat(400) { c.step(0.016, ORION, Site(37.57, 126.98), null, 411.0 / 892, m.catalog.value!!, 0.12f, false) }
-        shot("story", "bg2") { SkyLabels(c, m.catalog.value!!); SkyScreen(m, m.catalog.value!!, true, { false }, ori, {}, {}, {}, {}) }
+    @Test fun sky() = overhead("sky", 46.0, 92f, "bg2", false)
+    @Test fun story() = overhead("story", 43.5, 70.4f, "bg3", true)
+
+    /** The same view tools/sky/shots.sh painted the background with. */
+    private fun overhead(name: String, altitude: Double, fov: Float, bg: String, open: Boolean) {
+        val m = model(); val c = m.controller; val sky = m.catalog.value!!; c.chosenTime = ORION
+        c.lookToward(176.0, altitude, fov)
+        repeat(400) { c.step(0.016, ORION, Site(37.57, 126.98), null, 411.0 / 892, sky, 0.12f, false) }
+        check(sky.constellations[c.focus].id == "Ori")
+        shot(name, bg) { SkyScreen(m, sky, true, { false }, if (open) sky["Ori"] else null, {}, {}, {}, {}) }
     }
 
     private companion object { const val ORION = 1_799_588_400_000L }     // 2027-01-10 22:40 in Korea

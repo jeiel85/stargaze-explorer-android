@@ -26,7 +26,8 @@ void main() {
     p += vec2(-dir.y, dir.x) * aWhere.y * w / uView2 * 2.0;
     vSide = aWhere.y;
     float order = aWhere.w;
-    float alt = asin(clamp(h.z, -1.0, 1.0));
-    vAlpha = mix(uRest, smoothstep(order, order + 0.07, uDrawn * 1.08), vHot) * mix(0.26, 1.0, smoothstep(-0.02, 0.05, alt)) * mix(0.55, 1.0, smoothstep(0.0, 0.5, alt));
+    float alt = asin(clamp(h.z, -1.0, 1.0)), az = atan(h.x, h.y);
+    float land = max(max(ridgeFar(az), ridgeMid(az)), ridgeNear(az));
+    vAlpha = mix(uRest, smoothstep(order, order + 0.07, uDrawn * 1.08), vHot) * mix(0.26 * vHot, 1.0, smoothstep(land - 0.02, land + 0.03, alt)) * mix(0.55, 1.0, smoothstep(0.0, 0.5, alt));
     gl_Position = cam.z < -0.35 ? vec4(2.0, 2.0, 0.0, 1.0) : vec4(p, 0.0, 1.0);
 }

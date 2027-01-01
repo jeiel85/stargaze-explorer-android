@@ -73,7 +73,6 @@ import io.stargaze.explorer.ui.pages.JournalPage
 import io.stargaze.explorer.ui.pages.PlacesPage
 import io.stargaze.explorer.ui.pages.TonightPage
 import io.stargaze.explorer.ui.sky.STORY_LIFT
-import io.stargaze.explorer.ui.sky.SkyLabels
 import io.stargaze.explorer.ui.sky.SkyScreen
 import io.stargaze.explorer.ui.sky.SkyView
 import io.stargaze.explorer.ui.sky.storyFov
@@ -113,7 +112,7 @@ fun App(model: SkyModel) {
                 Box(Modifier.weight(1f).fillMaxWidth()) {
                     Crossfade(tab, animationSpec = tween(350), label = "tab") { t ->
                         when (t) {
-                            0 -> Box { SkyLabels(c, sky); SkyScreen(model, sky, pose.available, { pose.needsCalibration }, story, ::tell, ::write, { choosingPlace = true }) { asking = (c.chosenTime ?: System.currentTimeMillis()) to { c.chosenTime = it } } }
+                            0 -> SkyScreen(model, sky, pose.available, { pose.needsCalibration }, story, ::tell, ::write, { choosingPlace = true }) { asking = (c.chosenTime ?: System.currentTimeMillis()) to { c.chosenTime = it } }
                             1 -> TonightPage(model, sky, onFind = { m, at ->
                                 c.chosenTime = at; tab = 0
                                 if (m is Mark.Figure) { tell(null); c.lookAt(m, sky, 60f) } else { tell(null); c.picked = m; c.lookAt(m, sky, 46f) }

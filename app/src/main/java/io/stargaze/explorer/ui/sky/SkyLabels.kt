@@ -39,9 +39,12 @@ import kotlin.math.sin
 
 private val COMPASS = listOf("북", "북동", "동", "남동", "남", "남서", "서", "북서")
 
-/** Names over the sky, placed with the same camera the stars are drawn with. */
+/**
+ * Names over the sky, placed with the same camera the stars are drawn with.
+ * Nothing is written in the highest [ceiling] and lowest [floor] pixels, where the controls and the constellation's page are.
+ */
 @Composable
-fun SkyLabels(controller: SkyController, catalog: SkyCatalog, modifier: Modifier = Modifier) {
+fun SkyLabels(controller: SkyController, catalog: SkyCatalog, ceiling: () -> Int, floor: () -> Int, modifier: Modifier = Modifier) {
     val ink = LocalInk.current
     val measurer = rememberTextMeasurer(0)
     val cache = remember { HashMap<Pair<String, TextStyle>, TextLayoutResult>() }
@@ -54,19 +57,19 @@ fun SkyLabels(controller: SkyController, catalog: SkyCatalog, modifier: Modifier
         val taken = ArrayList<Rect>(48)
         fun text(s: String, style: TextStyle) = cache.getOrPut(s to style) { measurer.measure(s, style, softWrap = false) }
         fun spot(v: Vec3): Offset? = p.camera.project(v)?.let { Offset((it.x * 0.5f + 0.5f) * size.width, (0.5f - it.y * 0.5f) * size.height) }
-        /** Writes a name unless it would sit on another one. */
+        val top = ceiling(); val bottom = size.height - floor(); val soft = 14.dp.toPx()
+        /** Writes a name unless it would sit on another one. It fades out towards the edges instead of being cut by them. */
         fun put(t: TextLayoutResult, corner: Offset, color: Color): Boolean {
             val r = Rect(corner, Size(t.size.width.toFloat(), t.size.height.toFloat()))
-            if (r.right < 0 || r.left > size.width || r.bottom < 0 || r.top > size.height || taken.any { it.overlaps(r) }) return false
-            taken += r; drawText(t, color, r.topLeft); return true
+            val inside = minOf(r.left, size.width - r.right, minOf(r.top - top, bottom - r.bottom)) / soft
+            if (inside <= 0f || taken.any { it.overlaps(r) }) return false
+            taken += r; drawText(t, color.copy(alpha = color.alpha * inside.coerceAtMost(1f)), r.topLeft); return true
         }
         fun put(s: String, style: TextStyle, at: Offset, color: Color, below: Float) = text(s, style).let { put(it, Offset(at.x - it.size.width / 2f, at.y + below), color) }
-        /** Beside a star, on the side away from the figure's own lines. */
+        /** Beside a star, where the figure's own lines do not run through the name. */
         fun putBeside(s: String, at: Offset, lines: List<Offset>, color: Color): Boolean {
-            val t = text(s, star); val gap = 9.dp.toPx(); val w = t.size.width.toFloat(); val h = t.size.height.toFloat()
-            val sides = listOf(Offset(1f, 0f), Offset(-1f, 0f), Offset(0f, 1f), Offset(0f, -1f))
-                .sortedBy { d -> lines.maxOfOrNull { l -> (l - at).let { v -> v.getDistance().let { n -> if (n < 1f) -1f else (v.x * d.x + v.y * d.y) / n } } } ?: 0f }
-            return sides.take(2).any { d -> put(t, Offset(at.x - w / 2 + d.x * (w / 2 + gap), at.y - h / 2 + d.y * (h / 2 + gap * 0.8f)), color) }
+            val t = text(s, star)
+            return besideStar(at, Size(t.size.width.toFloat(), t.size.height.toFloat()), 8.dp.toPx(), lines).take(3).any { put(t, it, color) }
         }
 
         val picked = controller.picked
@@ -111,6 +114,18 @@ fun SkyLabels(controller: SkyController, catalog: SkyCatalog, modifier: Modifier
         }
         controller.wanted?.let { arrow(p, it, catalog, ink.gold, text(it.title(catalog), body)) }
     }
+}
+
+/**
+ * Top left corners for a name of [size] next to a star at [at], best first: clear of the lines that leave the star
+ * for [lines], then turned furthest away from them.
+ */
+internal fun besideStar(at: Offset, size: Size, gap: Float, lines: List<Offset>): List<Offset> {
+    fun crossed(r: Rect) = lines.count { l -> val way = l - at; val n = way.getDistance(); n > 1f && (1..60).any { k -> val d = k * size.height * 0.2f; d < n && r.contains(at + way * (d / n)) } }
+    fun towards(d: Offset) = lines.maxOfOrNull { l -> val v = l - at; val n = v.getDistance(); if (n < 1f) -1f else (v.x * d.x + v.y * d.y) / (n * d.getDistance()) } ?: 0f
+    return listOf(Offset(1f, 0f), Offset(-1f, 0f), Offset(0f, 1f), Offset(0f, -1f), Offset(1f, 1f), Offset(-1f, 1f), Offset(1f, -1f), Offset(-1f, -1f))
+        .map { d -> d to Offset(at.x - size.width / 2 + d.x * (size.width / 2 + gap * if (d.y == 0f) 1f else 0.4f), at.y - size.height / 2 + d.y * (size.height / 2 + gap * if (d.x == 0f) 0.8f else 0.3f)) }
+        .sortedWith(compareBy({ (_, corner) -> crossed(Rect(corner, size)) }, { (d, _) -> towards(d) })).map { it.second }
 }
 
 private fun DrawScope.ring(at: Offset, color: Color) {
