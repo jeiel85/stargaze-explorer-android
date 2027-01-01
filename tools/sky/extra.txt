@@ -1,0 +1,57 @@
+# 위키데이터에 V등급이 없어 목록에서 빠진 밝은 별.
+# 별자리:이름|적경|적위(J2000, 도)|등급|색지수|비고
+# 위 아홉 개는 널리 쓰이는 V등급을 직접 적었다. 아래는 위키데이터의 가이아 G등급에 0.15를 더한 어림값이다.
+Vel:del|131.17594|-54.70882|1.95|0.04|Alsephina
+CrB:gam|235.68569|26.29563|3.84|0.00|
+Dra:nu2|263.06684|55.17296|4.87|0.28|
+UMi:eta|244.37613|75.75533|4.95|0.37|
+Psc:ome|359.82787|6.86332|4.01|0.42|
+Per:iot|47.26667|49.61328|4.05|0.59|
+Hya:the|138.59108|2.31427|3.88|-0.06|
+Cir:gam|230.84440|-59.32077|4.51|0.19|
+Vul:13|298.36540|24.07959|4.57|-0.05|
+Auriga|79.544|33.372|4.2||16 Aurigae A
+Cepheus|333.759|57.044|4.3||Epsilon Cephei
+Perseus|42.646|38.319|4.3||16 Persei
+Boötes|231.123|37.377|4.3||Mu¹ Boötis
+Cepheus|325.48|71.311|4.4||11 Cephei
+Andromeda|346.046|50.052|4.5||3 Andromedae
+Ophiuchus|259.153|-0.445|4.6||41 Ophiuchi
+Boötes|214.938|16.307|4.6||20 Boötis
+Draco|264.238|68.758|4.8||Adfar Aldib I
+Leo|154.934|19.471|4.8||40 Leonis
+Ursa Maior|157.657|55.981|4.8||36 Ursae Majoris A
+Taurus|76.863|18.645|4.9||104 Tauri
+Serpens|245.518|1.029|4.9||Sigma Serpentis
+Ursa Maior|160.486|65.716|4.9||38 Ursae Majoris
+Hercules|240.31|17.818|5.0||5 Herculis
+Draco|263.044|55.184|5.0||ν1 Draconis
+Taurus|81.106|17.384|5.0||111 Tauri A
+Cygnus|296.607|33.728|5.0||17 Cygni
+Draco|267.363|76.963|5.0||35 Draconis
+Delphinus|309.782|10.086|5.0||Kappa Delphini
+Cepheus|329.812|73.18|5.1||16 Cephei
+Orion|94.111|12.272|5.1||74 Orionis
+Draco|174.012|69.323|5.1||2 Draconis
+Serpens|229.828|1.765|5.1||5 Serpentis
+Pisces|12.245|16.941|5.1||64 Piscium
+Aquila|291.242|11.944|5.1||31 Aquilae
+Cepheus|338.942|73.643|5.1||31 Cephei
+Aquila|297.757|10.416|5.1||Omicron Aquilae
+Cancer|125.016|27.218|5.1||Chi Cancri
+Cygnus|312.521|44.059|5.2||56 Cygni
+Andromeda|17.004|43.942|5.2||41 Andromedae
+Draco|267.268|50.781|5.2||30 Draconis
+Pegasus|343.1|9.836|5.2||Sigma Pegasi
+Canis Minor|119.586|2.225|5.2||14 Canis Minoris
+Andromeda|33.401|51.066|5.2||6 Persei
+Orion|93.712|19.156|5.2||71 Orionis
+Aries|33.201|21.211|5.3||Eta Arietis
+Aries|41.24|12.446|5.3||38 Arietis
+Cygnus|301.591|35.972|5.3||27 Cygni
+Ursa Maior|180.528|43.046|5.3||67 Ursae Majoris
+Perseus|59.152|50.695|5.3||43 Persei
+Capricornus|309.818|-14.955|5.4||Tau2 Capricorni
+Leo|147.971|24.395|5.4||22 Leonis
+Leo|166.726|1.956|5.4||65 Leonis
+Pegasus|320.268|23.856|5.4||34 Vulpeculae

@@ -8,7 +8,7 @@ import pathlib, subprocess, sys
 from PIL import Image, ImageDraw, ImageFont
 ROOT = pathlib.Path(__file__).resolve().parents[2]; FONT = ROOT / 'app/src/main/res/font'
 arg = dict(a.split('=', 1) for a in sys.argv[1:] if '=' in a); data = [f"data={arg['data']}"] if 'data' in arg else []
-SHOTS = {'sky': '01_sky', 'story': '02_constellation', 'tonight0': '03_tonight', 'atlas0': '04_atlas', 'journal0': '05_journal', 'places0': '06_places'}
+SHOTS = {'sky0': '01_sky', 'story0': '02_constellation', 'tonight0': '03_tonight', 'atlas0': '04_atlas', 'journal0': '05_journal', 'places0': '06_places'}
 
 
 def sky(size, spec):
@@ -18,7 +18,7 @@ def sky(size, spec):
 
 
 if __name__ == '__main__':
-    f = sky((2048, 1000), 't:2027-01-10T19:50,az:104,alt:27,fov:50,focus:Ori'); d = ImageDraw.Draw(f)
+    f = sky((2048, 1000), 't:2027-01-10T19:50,az:104,alt:27,fov:50,focus:Ori,rest:0'); d = ImageDraw.Draw(f)
     d.text((128, 400), '별자리 탐험', font=ImageFont.truetype(str(FONT / 'hahmlet_regular.ttf'), 168), fill=(245, 241, 230), anchor='ls')
     d.text((134, 486), '하늘로 들면 그 자리에 별이 있습니다', font=ImageFont.truetype(str(FONT / 'sans_regular.ttf'), 50), fill=(196, 205, 228), anchor='ls')
     f.resize((1024, 500), Image.LANCZOS).save(ROOT / 'play_store/graphics/feature_graphic_1024x500.png')
@@ -30,5 +30,5 @@ if __name__ == '__main__':
         for old in out.glob('*.png'): old.unlink()
         for name, target in SHOTS.items():
             im = Image.open(pathlib.Path(arg['shots']) / f's_{name}.png').convert('RGB'); im.save(out / f'{target}.png')
-            web = {'sky': 'screen-sky', 'tonight0': 'screen-tonight', 'atlas0': 'screen-atlas'}.get(name)
+            web = {'sky0': 'screen-sky', 'tonight0': 'screen-tonight', 'atlas0': 'screen-atlas'}.get(name)
             if web: im.resize((680, round(im.height * 680 / im.width)), Image.LANCZOS).save(img / f'{web}.jpg', quality=86)

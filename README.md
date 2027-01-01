@@ -51,6 +51,7 @@ python tools/sky/preview.py sky.png 560x1000 t:2027-08-06T22:30,az:190,alt:24,fo
 | 파일 | 내용 |
 | --- | --- |
 | `fetch.py` | 위키데이터에서 6.5등급까지의 별을 받음 |
+| `extra.txt` | 위키데이터에 V등급이 없어 빠진 밝은 별 |
 | `constellations.txt`, `names.txt`, `deepsky.txt` | 직접 쓴 별자리 선과 설명, 우리말 별 이름, 성운·성단 |
 | `build.py` | 위를 이어 앱 자료를 만듦 |
 | `milkyway.py`, `moon.py` | 은하수와 달 그림을 그림 |

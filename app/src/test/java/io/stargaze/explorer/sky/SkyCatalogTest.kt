@@ -80,11 +80,17 @@ class SkyCatalogTest {
         assertFalse(CATALOG["Cru"]!!.rises(37.5)); assertTrue(CATALOG["Ori"]!!.rises(37.5)); assertTrue(CATALOG["UMi"]!!.neverSets(37.5)); assertFalse(CATALOG["Ori"]!!.neverSets(37.5))
     }
 
+    /**
+     * Worked out separately from Greenwich sidereal time and the printed J2000 place of Alnilam (05h36m12.8s, -01°12'07"),
+     * carried to 2027 by precession: it crosses Seoul's meridian at 22:50, 51.25° up. The figure's middle follows minutes later.
+     */
     @Test
     fun `Orion stands in the south on a January evening over Seoul`() {
-        val m = SkyMoment(at("2027-01-10T22:20"), Site(37.5665, 126.978))
-        val h = Horizontal.of(m.horizontal(CATALOG["Ori"]!!.direction))
-        assertEquals(180.0, h.azimuth, 12.0); assertEquals(57.0, h.altitude, 6.0)
+        val m = SkyMoment(at("2027-01-10T22:50"), Site(37.5665, 126.978))
+        val belt = Horizontal.of(m.horizontal(CATALOG.direction(named("알닐람"))))
+        assertEquals(179.9, belt.azimuth, 0.5); assertEquals(51.25, belt.altitude, 0.1)
+        val whole = Horizontal.of(m.horizontal(CATALOG["Ori"]!!.direction))
+        assertEquals(180.0, whole.azimuth, 5.0); assertEquals(57.0, whole.altitude, 6.0)
     }
 
     @Test
