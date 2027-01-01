@@ -8,8 +8,7 @@ import io.stargaze.explorer.data.local.StargazingPlaceDao
 import io.stargaze.explorer.data.model.ObservationLog
 import io.stargaze.explorer.data.model.PlaceReview
 import io.stargaze.explorer.data.model.StargazingPlace
-import io.stargaze.explorer.data.remote.CurrentWeatherData
-import io.stargaze.explorer.data.remote.WeatherApiClient
+import io.stargaze.explorer.data.model.PlaceCatalog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
@@ -38,15 +37,18 @@ class StargazingRepository(
     // 2. Stargazing Places
     val allPlaces: Flow<List<StargazingPlace>> = placeDao.getAllPlaces()
 
+    val allReviews: Flow<List<PlaceReview>> = reviewDao.getAllReviews()
+
     suspend fun addReview(placeId: Int, author: String, content: String, rating: Float) = withContext(Dispatchers.IO) {
         reviewDao.insertReview(
             PlaceReview(placeId = placeId, authorName = author, content = content, rating = rating)
         )
-        placeDao.addReviewRating(placeId, rating)
+        placeDao.recomputeAllRatingsFromReviews()
     }
 
-    fun getReviewsForPlace(placeId: Int): Flow<List<PlaceReview>> {
-        return reviewDao.getReviewsByPlaceId(placeId)
+    suspend fun deleteReview(review: PlaceReview) = withContext(Dispatchers.IO) {
+        reviewDao.deleteReview(review)
+        placeDao.recomputeAllRatingsFromReviews()
     }
 
     // Upsert the curated stargazing-spot catalog. Runs on every app start so new
@@ -54,7 +56,7 @@ class StargazingRepository(
     // User-submitted ratings/reviews are preserved — only metadata fields
     // (name, address, description, light pollution, altitude, tip, coords) get refreshed.
     suspend fun checkAndSeedDatabase() = withContext(Dispatchers.IO) {
-        StargazingPlace.DEFAULT_PLACES.forEach { catalogPlace ->
+        PlaceCatalog.ALL.forEach { catalogPlace ->
             val existing = placeDao.getPlaceById(catalogPlace.id)
             if (existing == null) {
                 placeDao.insertPlaceIfMissing(catalogPlace)
@@ -101,8 +103,4 @@ class StargazingRepository(
         val SEEDED_REVIEW_AUTHORS = listOf("은하수홀릭", "캠핑의달인", "가평길잡이", "포토그래퍼K")
         val SEEDED_POST_AUTHORS = listOf("은하수냥", "별빛소년")
     }
-
-    // 3. Remote data: current weather from Open-Meteo. Null means "unknown".
-    suspend fun fetchWeather(lat: Double, lng: Double): CurrentWeatherData? =
-        WeatherApiClient.fetchCurrent(lat, lng)
 }

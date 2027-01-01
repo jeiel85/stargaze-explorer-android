@@ -12,7 +12,7 @@ Repository: https://github.com/jeiel85/stargaze-explorer-android.git
 Main Branch: main
 Primary Spec: README.md
 Version Files: app/build.gradle.kts
-Build/Test Commands: .\gradlew.bat compileDebugKotlin, .\gradlew.bat bundleRelease
+Build/Test Commands: .\gradlew.bat testDebugUnitTest assembleDebug, .\gradlew.bat bundleRelease
 Release Trigger: Local manual release build & tag push
 Expected Assets: AAB
 Desktop Export: AAB, Play Store release notes TXT

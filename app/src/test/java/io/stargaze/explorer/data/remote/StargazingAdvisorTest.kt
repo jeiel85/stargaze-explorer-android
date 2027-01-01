@@ -10,27 +10,6 @@ import org.junit.Test
 class StargazingAdvisorTest {
 
     @Test
-    fun `tip is labelled as rule based and never as AI`() {
-        val text = StargazingAdvisor.buildOfflineRecommendation("안반데기", 3.0, 10.0, month = 12)
-
-        assertTrue(text.contains("규칙 기반"))
-        assertFalse(text.contains("인공지능"))
-        assertFalse(text.contains("AI"))
-        assertFalse(text.contains("Gemini"))
-    }
-
-    @Test
-    fun `upcoming shower lines are appended only when given`() {
-        val without = StargazingAdvisor.buildOfflineRecommendation("x", 3.0, 10.0, month = 12)
-        val with = StargazingAdvisor.buildOfflineRecommendation(
-            "x", 3.0, 10.0, month = 12, eventLines = listOf("사분의자리 유성우 (2027년 1월 4일 12시쯤 극대)")
-        )
-
-        assertFalse(without.contains("가까운 유성우"))
-        assertTrue(with.contains("가까운 유성우: 사분의자리 유성우"))
-    }
-
-    @Test
     fun `night reminder is sent only for a clear sky`() {
         assertNotNull(StargazingAdvisor.goodNightMessage("안반데기", cloudCover = 30.0, temperature = 2.0))
         assertNull(StargazingAdvisor.goodNightMessage("안반데기", cloudCover = 31.0, temperature = 2.0))
@@ -45,7 +24,7 @@ class StargazingAdvisorTest {
     fun `night reminder reports the measured values`() {
         val (title, body) = StargazingAdvisor.goodNightMessage("안반데기", cloudCover = 12.0, temperature = -1.5)!!
 
-        assertEquals("오늘 밤은 별 보기 좋습니다", title)
+        assertEquals("오늘 밤은 별 보기 좋아요", title)
         assertTrue(body.contains("안반데기"))
         assertTrue(body.contains("구름 12%"))
         assertTrue(body.contains("-1.5°C"))

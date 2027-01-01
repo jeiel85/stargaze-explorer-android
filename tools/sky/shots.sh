@@ -1,0 +1,8 @@
+#!/bin/bash
+# 앱 화면을 셰이더가 그린 하늘 위에 얹어 찍는다.  tools/sky/shots.sh <둘 폴더> [data=별 자료 폴더]
+# 빌드 명령은 BUILD로 바꿀 수 있다(기본 ./gradlew).
+set -e
+cd "$(dirname "$0")/../.."; mkdir -p "$1"; export SHOTS="$(cd "$1" && (pwd -W 2>/dev/null || pwd))"; export PYTHONUTF8=1
+python tools/sky/preview.py "$SHOTS/bg1.png" ${2:+"$2"} 1078x2340 t:2027-01-10T19:30,az:215,alt:17,fov:72
+python tools/sky/preview.py "$SHOTS/bg2.png" ${2:+"$2"} 1078x2340 t:2027-01-10T22:40,az:178,alt:39,fov:92,focus:Ori
+${BUILD:-./gradlew} :app:testDebugUnitTest --tests '*PagesShot*' -Proborazzi.test.record=true

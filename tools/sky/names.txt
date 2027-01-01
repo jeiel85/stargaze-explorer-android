@@ -1,0 +1,120 @@
+# 별자리:별 | 우리말 이름 | 덧붙임(우리 옛 이름이나 볼거리)
+CMa:alp|시리우스|천랑성. 밤하늘에서 가장 밝은 별
+CMa:bet|미르잠|
+CMa:eps|아다라|
+CMa:del|웨젠|
+CMa:eta|알루드라|
+Car:alp|카노푸스|노인성. 두 번째로 밝은 별
+Car:bet|미아플라시두스|
+Car:eps|아비오르|
+Cen:alp|리길 켄타우루스|맨눈에 보이는 가장 가까운 별
+Cen:bet|하다르|
+Boo:alp|아르크투루스|대각성
+Boo:eps|이자르|
+Lyr:alp|베가|직녀성
+Lyr:bet|셸리악|
+Lyr:gam|술라파트|
+Aur:alp|카펠라|
+Aur:bet|멘칼리난|
+Ori:alp|베텔게우스|
+Ori:bet|리겔|
+Ori:gam|벨라트릭스|
+Ori:del|민타카|
+Ori:eps|알닐람|
+Ori:zet|알니타크|
+Ori:kap|사이프|
+Ori:lam|메이사|
+CMi:alp|프로키온|
+CMi:bet|고메이사|
+Eri:alp|아케르나르|
+Eri:bet|쿠르사|
+Aql:alp|알타이르|견우성
+Aql:bet|알샤인|
+Aql:gam|타라제드|
+Cru:alp|아크룩스|
+Cru:bet|미모사|
+Cru:gam|가크룩스|
+Tau:alp|알데바란|
+Tau:bet|엘나트|
+Tau:eta|알키오네|플레이아데스성단에서 가장 밝은 별
+Vir:alp|스피카|
+Vir:gam|포리마|
+Vir:eps|빈데미아트릭스|
+Sco:alp|안타레스|심대성
+Sco:bet|아크라브|
+Sco:del|드슈바|
+Sco:lam|샤울라|
+Gem:alp|카스토르|
+Gem:bet|폴룩스|
+Gem:gam|알헤나|
+PsA:alp|포말하우트|
+Cyg:alp|데네브|
+Cyg:bet|알비레오|망원경으로 보면 금빛과 푸른빛 두 별로 나뉨
+Cyg:gam|사드르|
+Leo:alp|레굴루스|
+Leo:bet|데네볼라|
+Leo:gam|알기에바|
+Leo:del|조스마|
+UMa:alp|두베|
+UMa:bet|메라크|
+UMa:gam|페크다|
+UMa:del|메그레즈|
+UMa:eps|알리오트|
+UMa:zet|미자르|바로 옆 알코르가 보이면 시력이 좋은 편
+UMa:eta|알카이드|
+UMa:80|알코르|
+UMi:alp|폴라리스|북극성
+UMi:bet|코카브|
+UMi:gam|페르카드|
+And:alp|알페라츠|
+And:bet|미라크|
+And:gam|알마크|
+Cas:alp|셰다르|
+Cas:bet|카프|
+Cas:del|루크바|
+Per:alp|미르파크|
+Per:bet|알골|2.87일마다 어두워지는 별
+Peg:alp|마르카브|
+Peg:bet|셰아트|
+Peg:gam|알게니브|
+Peg:eps|에니프|
+Ari:alp|하말|
+Ari:bet|셰라탄|
+Cet:alp|멘카르|
+Cet:bet|디프다|
+Cet:omi|미라|332일마다 밝아졌다 사라지는 별
+Aqr:alp|사달멜리크|
+Aqr:bet|사달수드|
+Aqr:del|스카트|
+Cap:del|데네브 알게디|
+Cap:bet|다비흐|
+Sgr:eps|카우스 아우스트랄리스|
+Sgr:sig|눈키|
+Oph:alp|라스알하게|
+Oph:eta|사비크|
+Her:alp|라스알게티|
+Her:bet|코르네포로스|
+CrB:alp|알페카|겜마라고도 부름
+Ser:alp|우누칼하이|
+Dra:alp|투반|약 오천 년 전의 북극성
+Dra:gam|엘타닌|
+Dra:bet|라스타반|
+Cep:alp|알데라민|
+Cep:mu|에라키스|허셜이 석류석별이라 부른 붉은 별
+Crv:gam|기에나|
+Hya:alp|알파르드|
+Lib:alp|주벤엘게누비|
+Lib:bet|주벤에샤마리|
+CVn:alp|코르 카롤리|
+Lep:alp|아르네브|
+Col:alp|팍트|
+Gru:alp|알나이르|
+Phe:alp|안카|
+Pav:alp|피콕|
+TrA:alp|아트리아|
+Vel:lam|수하일|
+Pup:zet|나오스|
+Del:alp|수알로킨|
+Del:bet|로타네브|
+Equ:alp|키탈파|
+Crt:alp|알케스|

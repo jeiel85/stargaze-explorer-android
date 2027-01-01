@@ -1,0 +1,90 @@
+# 약자 | 우리말 | 라틴어 소유격 | 선(바이어·플램스티드 명칭, 다른 별자리는 약자:별) | 찾는 법과 유래
+# 선은 이 앱을 위해 직접 이은 것이다. tools/sky/build.py 가 별 목록의 좌표와 잇는다.
+And|안드로메다자리|Andromedae|alp-del-bet-gam1;bet-mu-nu;del-eps-zet-eta;del-pi-iot-kap-lam|페가수스 사각형의 북동쪽 모서리에서 세 별이 한 줄로 뻗어 나가요. 가운데 별에서 북서쪽으로 꺾으면 안드로메다은하가 있어요.
+Ant|공기펌프자리|Antliae|eps-alp-iot|바다뱀자리 남쪽의 어두운 별자리예요. 18세기에 라카유가 실험 도구의 이름을 붙였어요.
+Aps|극락조자리|Apodis|alp-del1-gam-bet|하늘의 남극 가까이에 있어 우리나라에서는 뜨지 않아요.
+Aqr|물병자리|Aquarii|eps-bet-alp-gam-zet-eta;zet-pi;bet-iot;alp-the-lam-tau2-del-88;lam-phi-psi1-98|페가수스자리 머리 남쪽에서 작은 Y자를 이루는 네 별이 물병이에요. 물줄기는 남쪽물고기자리의 포말하우트로 흘러요.
+Aql|독수리자리|Aquilae|zet-gam-alp-bet-the-eta-del-zet;del-lam;zet-eps|양옆에 어두운 별을 하나씩 거느린 밝은 별이 견우성이에요. 은하수를 사이에 두고 직녀성과 마주 봐요.
+Ara|제단자리|Arae|alp-bet-gam-del-eta-zet-eps1-alp|전갈자리 꼬리 바로 남쪽에 있어요. 우리나라에서는 지평선에 걸려 거의 보이지 않아요.
+Ari|양자리|Arietis|gam-bet-alp-41|안드로메다자리와 황소자리 사이에서 짧게 꺾인 세 별을 찾아요. 황금 양털을 가진 양이에요.
+Aur|마차부자리|Aurigae|alp-bet-the-Tau:bet-iot-eta-eps-alp|겨울 머리 위의 밝은 별 카펠라에서 시작하는 커다란 오각형이에요. 아래 꼭짓점은 황소자리의 뿔과 겹쳐요.
+Boo|목동자리|Bootis|alp-eps-del-bet-gam-rho-alp;alp-eta;alp-zet;gam-lam|북두칠성 손잡이의 휜 곡선을 그대로 늘이면 주황색 별 아르크투루스에 닿아요. 그 위로 길쭉한 연 모양이 서 있어요.
+Cae|조각칼자리|Caeli|gam1-bet-alp-del|에리다누스자리와 비둘기자리 사이의 아주 어두운 별자리예요. 라카유가 조각 도구의 이름을 붙였어요.
+Cam|기린자리|Camelopardalis|7-bet-alp-gam|북극성과 마차부자리 사이의 빈자리예요. 4등성이 가장 밝아 어두운 곳에서만 보여요.
+Cnc|게자리|Cancri|iot-gam-del-alp;del-bet|쌍둥이자리와 사자자리 사이에 있어요. 한가운데 뿌옇게 보이는 것이 프레세페성단이에요.
+CVn|사냥개자리|Canum Venaticorum|alp2-bet|북두칠성 손잡이 아래의 두 별이에요. 헤벨리우스가 목동이 끄는 사냥개 두 마리로 그렸어요.
+CMa|큰개자리|Canis Majoris|bet-alp-omi2-del-eta;del-sig-eps-zet;alp-iot-gam-the|오리온의 허리띠를 남동쪽으로 늘이면 밤하늘에서 가장 밝은 별 시리우스가 나와요.
+CMi|작은개자리|Canis Minoris|alp-bet|별 두 개로 된 별자리예요. 밝은 프로키온은 시리우스, 베텔게우스와 함께 겨울의 대삼각형을 이뤄요.
+Cap|염소자리|Capricorni|alp2-bet1-psi-ome-zet-del-gam-iot-the-alp2|견우성에서 남쪽으로 내려가면 납작한 역삼각형이 있어요. 몸의 절반은 염소, 절반은 물고기예요.
+Car|용골자리|Carinae|eps-iot-the-ome-bet;eps-chi-alp|두 번째로 밝은 별 카노푸스가 여기 있어요. 우리 조상은 노인성이라 불렀고, 제주 남쪽 바다 위로 잠깐 떠요.
+Cas|카시오페이아자리|Cassiopeiae|bet-alp-gam-del-eps|북극성을 사이에 두고 북두칠성 맞은편에서 W자를 그려요. 우리나라에서는 일 년 내내 지지 않아요.
+Cen|센타우루스자리|Centauri|alp-bet-eps-zet-mu-nu-the;zet-eta-kap;nu-iot;eps-gam-del-pi-lam|처녀자리 남쪽 지평선 위로 윗몸만 떠올라요. 태양에서 가장 가까운 별이 있는 별자리예요.
+Cep|케페우스자리|Cephei|alp-bet-gam-iot-del-zet-alp;bet-iot|카시오페이아자리 옆의 뾰족지붕 집 모양이에요. 지붕 끝이 북극성 쪽을 가리켜요.
+Cet|고래자리|Ceti|alp-gam-xi2-mu-lam-alp;gam-del-omi-zet-the-eta-iot-bet-tau-zet|물고기자리 남쪽에 넓게 누워 있어요. 가슴의 미라는 332일마다 밝아졌다가 맨눈에서 사라져요.
+Cha|카멜레온자리|Chamaeleontis|alp-gam-bet-del2|하늘의 남극 바로 곁에 있어 우리나라에서는 뜨지 않아요.
+Cir|컴퍼스자리|Circini|bet-alp-gam|센타우루스자리 알파별 옆의 가느다란 세모예요. 우리나라에서는 뜨지 않아요.
+Col|비둘기자리|Columbae|eps-alp-bet-gam-del;bet-eta|토끼자리 남쪽에 낮게 떠요. 노아의 방주에서 날아간 비둘기라고 해요.
+Com|머리털자리|Comae Berenices|alp-bet-gam|사자자리 꼬리 뒤에 흩뿌려진 별무리예요. 이집트 왕비 베레니케가 바친 머리카락에서 왔어요.
+CrA|남쪽왕관자리|Coronae Australis|eps-gam-alp-bet-del|궁수자리 주전자 바로 아래에서 작은 반원을 그려요.
+CrB|북쪽왕관자리|Coronae Borealis|the-bet-alp-gam-del-eps-iot|목동자리와 헤르쿨레스자리 사이의 반원이에요. 가장 밝은 별은 겜마, 보석이라는 뜻이에요.
+Crv|까마귀자리|Corvi|alp-eps-gam-del-bet-eps|처녀자리의 스피카 서쪽에 일그러진 사각형이 또렷해요.
+Crt|컵자리|Crateris|alp-bet-gam-del-alp;gam-zet-eta;del-eps-the|까마귀자리 바로 서쪽, 바다뱀 등 위에 얹힌 술잔이에요.
+Cru|남십자자리|Crucis|alp-gam;bet-del|88개 가운데 가장 작지만 네 별이 아주 밝아요. 우리나라에서는 뜨지 않아요.
+Cyg|백조자리|Cygni|alp-gam-eta-bet1;zet-eps-gam-del-iot2-kap|은하수를 따라 날개를 편 큰 십자가예요. 꼬리의 데네브는 여름의 대삼각형 꼭짓점이에요.
+Del|돌고래자리|Delphini|eps-bet-alp-gam2-del-bet|견우성 동쪽에 마름모와 꼬리가 달린 작은 무리예요. 어둡지만 모양이 또렷해요.
+Dor|황새치자리|Doradus|gam-alp-bet-del|대마젤란은하를 품은 남쪽 별자리예요. 우리나라에서는 뜨지 않아요.
+Dra|용자리|Draconis|lam-kap-alp-iot-the-eta-zet-chi-eps-del-xi-nu2-bet-gam-xi|큰곰과 작은곰 사이를 휘감아요. 머리는 직녀성 쪽의 네 별이고, 투반은 약 오천 년 전의 북극성이에요.
+Equ|조랑말자리|Equulei|alp-del-gam|돌고래자리와 페가수스자리 머리 사이에 있는 두 번째로 작은 별자리예요.
+Eri|에리다누스자리|Eridani|bet-mu-nu-omi1-gam-del-eps-eta-tau1-tau3-tau4-tau6-tau9-ups1-ups2-43-ups4-the-iot-kap-phi-chi-alp|오리온의 발치 리겔 옆에서 시작해 남쪽으로 굽이치는 긴 강이에요. 끝의 아케르나르는 우리나라에서 보이지 않아요.
+For|화로자리|Fornacis|alp-bet-nu|에리다누스강이 굽은 안쪽의 어두운 별자리예요. 라카유가 화학 실험용 화로의 이름을 붙였어요.
+Gem|쌍둥이자리|Geminorum|alp-tau-eps-mu-eta;eps-nu;bet-ups-del-zet-gam;del-lam-xi;tau-iot-ups;tau-the;bet-kap|나란한 두 밝은 별이 카스토르와 폴룩스의 머리예요. 두 몸이 오리온 쪽으로 뻗어 있어요.
+Gru|두루미자리|Gruis|alp-bet;gam-lam-mu1-del1-bet-eps-zet|남쪽물고기자리 아래에 있어요. 우리나라에서는 가을 저녁 지평선 가까이 낮게 떠요.
+Her|헤르쿨레스자리|Herculis|zet-eta-pi-eps-zet;zet-bet-gam;bet-alp-del-eps;del-lam-mu-xi-omi;pi-the-iot;eta-sig-tau-phi-chi|직녀성과 북쪽왕관자리 사이의 찌그러진 사각형이 몸통이에요. 서쪽 변에 구상성단 M13이 있어요.
+Hor|시계자리|Horologii|alp-iot-eta-zet-mu-bet|에리다누스강 남쪽 끝의 어두운 별자리예요. 라카유가 진자시계의 이름을 붙였어요.
+Hya|바다뱀자리|Hydrae|sig-del-eps-zet-eta-sig;zet-the-iot-alp-ups1-lam-mu-nu-xi-bet-gam-pi|88개 가운데 가장 넓어요. 머리는 게자리 밑에, 꼬리는 천칭자리 곁에 있어 다 떠오르는 데 여섯 시간이 넘게 걸려요.
+Hyi|물뱀자리|Hydri|alp-gam-bet-alp|소마젤란은하 곁의 세모예요. 우리나라에서는 뜨지 않아요.
+Ind|인디언자리|Indi|bet-alp-the-del|두루미자리와 공작자리 사이에 있어요. 16세기 말 네덜란드 항해사들의 관측에서 생겼어요.
+Lac|도마뱀자리|Lacertae|bet-alp-4-5-2-6-1|백조자리와 안드로메다자리 사이에서 작게 지그재그로 이어져요.
+Leo|사자자리|Leonis|alp-eta-gam1-zet-mu-eps;alp-the-bet-del-gam1;del-the|뒤집힌 물음표가 사자의 머리, 맨 아래 점이 레굴루스예요. 동쪽의 직각삼각형이 엉덩이와 꼬리예요.
+LMi|작은사자자리|Leonis Minoris|46-bet-21-10|사자자리 머리와 큰곰자리 발 사이의 좁은 띠예요.
+Lep|토끼자리|Leporis|eps-bet-alp-mu-eps;alp-zet-eta;bet-gam-del-alp|오리온의 발밑에 웅크리고 있어요.
+Lib|천칭자리|Librae|sig-alp2-bet-gam-ups-tau;alp2-gam|전갈자리 집게 바로 서쪽이에요. 옛날에는 전갈의 집게였어요.
+Lup|이리자리|Lupi|zet-alp-bet-del-gam-eps-zet;gam-eta-the;del-phi1-chi|전갈자리 서쪽, 센타우루스자리 동쪽에 낮게 떠요.
+Lyn|살쾡이자리|Lyncis|alp-38-31-21-15-2|큰곰자리와 마차부자리 사이의 어두운 줄이에요. 헤벨리우스는 살쾡이 눈을 가져야 보인다고 했어요.
+Lyr|거문고자리|Lyrae|alp-zet1-bet-gam-del2-zet1|여름 머리 위에서 가장 밝은 별이 직녀성이에요. 바로 아래에 작은 평행사변형이 달려 있어요.
+Men|테이블산자리|Mensae|alp-gam-eta-bet|남아프리카 케이프타운의 산에서 이름을 땄어요. 가장 밝은 별도 5등성이에요.
+Mic|현미경자리|Microscopii|alp-gam-eps-the1|염소자리 바로 남쪽의 어두운 별자리예요.
+Mon|외뿔소자리|Monocerotis|eps-18-del-zet-alp;del-bet-gam|겨울의 대삼각형 한가운데를 채우고 있어요. 별은 어둡지만 겨울 은하수가 지나가요.
+Mus|파리자리|Muscae|lam-eps-alp-bet-del-gam-alp|남십자자리 바로 아래에 있어요. 우리나라에서는 뜨지 않아요.
+Nor|직각자자리|Normae|gam2-eta-del-eps-gam2|이리자리와 제단자리 사이의 작은 사각형이에요.
+Oct|팔분의자리|Octantis|nu-bet-del-nu|하늘의 남극이 이 안에 있어요. 남극성이라 부를 만한 밝은 별은 없어요.
+Oph|뱀주인자리|Ophiuchi|alp-kap-lam-del-eps-zet-eta-bet-alp;bet-gam-nu;eta-the|전갈자리 북쪽에 선 커다란 오각형이에요. 해마다 12월 초순에는 태양이 여기를 지나요.
+Ori|오리온자리|Orionis|lam-alp-zet-kap-bet-eta-del-gam-lam;alp-gam;zet-eps-del;alp-mu-xi-chi1;xi-nu;gam-pi3;pi1-pi2-pi3-pi4-pi5-pi6|똑같은 간격으로 늘어선 세 별이 허리띠예요. 그 아래로 늘어진 칼 한가운데에 오리온대성운이 있어요.
+Pav|공작자리|Pavonis|alp-gam-bet-del-alp;del-lam-xi-pi-eta;bet-eps-zet|우리나라에서는 뜨지 않아요. 가장 밝은 별의 이름도 공작이에요.
+Peg|페가수스자리|Pegasi|alp-bet-And:alp-gam-alp;alp-zet-the-eps;bet-eta-pi;bet-mu-lam-iot-kap|가을 하늘 한가운데의 커다란 사각형이 날개 달린 말의 몸이에요. 사각형 안에는 밝은 별이 거의 없어요.
+Per|페르세우스자리|Persei|eta-gam-alp-del-eps-xi-zet-omi;alp-kap-bet-rho;alp-iot-the|카시오페이아자리와 카펠라 사이에 있어요. 알골은 사흘이 못 되는 주기로 어두워졌다 밝아져요.
+Phe|불사조자리|Phoenicis|eps-alp-bet-gam-del-zet-bet|고래자리 남쪽이에요. 우리나라에서는 윗부분만 지평선 위로 낮게 떠요.
+Pic|화가자리|Pictoris|alp-gam-bet|카노푸스 서쪽의 어두운 별자리예요. 라카유가 화가의 이젤로 그렸어요.
+Psc|물고기자리|Piscium|gam-kap-lam-iot-the-gam;iot-ome-del-eps-zet-mu-nu-xi-alp-omi-eta-phi-ups-tau-phi|페가수스 사각형 바로 남쪽의 작은 고리가 물고기 한 마리, 동쪽 끝이 다른 한 마리예요. 지금 춘분점이 이 안에 있어요.
+PsA|남쪽물고기자리|Piscis Austrini|alp-eps-the-iot-mu-bet-gam-del-alp|가을 남쪽 하늘에 홀로 밝은 별이 포말하우트예요. 물병에서 쏟아진 물을 받아 마셔요.
+Pup|고물자리|Puppis|zet-rho-xi-pi-nu-tau-sig-zet|큰개자리 동쪽에 있어요. 아르고호를 셋으로 나눈 것 가운데 배의 뒷부분이에요.
+Pyx|나침반자리|Pyxidis|bet-alp-gam|고물자리 동쪽의 세 별이에요. 라카유가 배의 나침반으로 그렸어요.
+Ret|그물자리|Reticuli|alp-bet-del-eps-alp|망원경 접안렌즈의 눈금에서 이름을 땄어요. 우리나라에서는 뜨지 않아요.
+Sge|화살자리|Sagittae|gam-del-alp;del-bet|견우성 바로 북쪽, 은하수 안의 작은 화살이에요.
+Sgr|궁수자리|Sagittarii|gam2-del-eps-gam2;eps-zet-tau-sig-phi-zet;phi-lam-del-phi;lam-mu;sig-omi-pi|여덟 별이 찻주전자를 이뤄요. 주둥이 바로 오른쪽이 우리은하의 중심이라 은하수가 가장 짙어요.
+Sco|전갈자리|Scorpii|bet1-del-pi;del-sig-alp-tau-eps-mu1-zet2-eta-the-iot1-kap-lam-ups|여름 남쪽 하늘의 붉은 별 안타레스가 심장이에요. 그 아래로 몸이 낚싯바늘처럼 휘어요.
+Scl|조각가자리|Sculptoris|alp-iot-del-gam-bet|포말하우트 동쪽의 어두운 별자리예요. 은하수에서 가장 먼 쪽이라 별이 드물어요.
+Sct|방패자리|Scuti|bet-alp-gam-del-bet|독수리자리 꼬리 아래, 은하수가 유난히 밝은 곳이에요. 폴란드 왕의 방패에서 왔어요.
+Ser|뱀자리|Serpentis|mu-eps-alp-del-bet-gam-kap-bet;nu-xi-omi-eta-the1|뱀주인자리를 사이에 두고 머리와 꼬리로 나뉜 하나뿐인 별자리예요. 북쪽왕관자리 밑의 세모가 머리예요.
+Sex|육분의자리|Sextantis|gam-alp-bet-del|레굴루스 바로 남쪽이에요. 헤벨리우스가 불타 버린 자기 관측기구를 그려 넣었어요.
+Tau|황소자리|Tauri|bet-eps-del1-gam-alp-zet;gam-lam-xi-omi|오리온의 허리띠를 북서쪽으로 늘이면 붉은 알데바란과 V자 얼굴이 나와요. 더 가면 플레이아데스성단이에요.
+Tel|망원경자리|Telescopii|zet-alp-eps|남쪽왕관자리 아래에 있어요. 우리나라에서는 남쪽 지평선에 낮게 걸려요.
+Tri|삼각형자리|Trianguli|alp-bet-gam-alp|안드로메다자리 바로 아래의 가느다란 세모예요. 고대부터 있던 별자리예요.
+TrA|남쪽삼각형자리|Trianguli Australis|alp-bet-gam-alp|센타우루스자리 알파별 옆의 또렷한 세모예요. 우리나라에서는 뜨지 않아요.
+Tuc|큰부리새자리|Tucanae|del-alp-gam-bet1-zet-eps-gam|소마젤란은하를 품고 있어요. 우리나라에서는 뜨지 않아요.
+UMa|큰곰자리|Ursae Majoris|eta-zet-eps-del-alp-bet-gam-del;alp-23-omi-ups-bet;ups-the-iot;the-kap;gam-chi-psi-mu-lam;chi-nu-xi|북두칠성은 곰의 허리와 꼬리예요. 국자 끝 두 별의 간격을 다섯 번 늘이면 북극성이에요.
+UMi|작은곰자리|Ursae Minoris|alp-del-eps-zet-bet-gam-eta-zet|꼬리 끝이 북극성이에요. 언제나 정북쪽, 그곳의 위도만큼 높이 떠 있어요.
+Vel|돛자리|Velorum|gam2-del-kap-phi-mu-psi-lam-gam2|아르고호의 돛이에요. 봄 저녁 남쪽 지평선 위로 윗부분이 떠요.
+Vir|처녀자리|Virginis|alp-the-gam-eta-bet;gam-del-eps;del-zet-alp;zet-tau-109;alp-kap-iot-mu|북두칠성 손잡이에서 아르크투루스를 지나 곡선을 더 늘이면 하얀 별 스피카예요.
+Vol|날치자리|Volantis|alp-bet-eps-alp;eps-del-gam2-zet-eps|용골자리 바로 남쪽에 있어요. 우리나라에서는 뜨지 않아요.
+Vul|여우자리|Vulpeculae|1-alp-13|백조자리 부리 바로 아래예요. 아령성운이 이 안에 있어요.

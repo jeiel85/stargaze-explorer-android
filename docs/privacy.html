@@ -1,214 +1,103 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>개인정보 처리방침 (Privacy Policy) - 별자리 탐험 (Stargaze Explorer)</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Noto+Sans+KR:wght@300;400;700&display=swap" rel="stylesheet">
-  
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>개인정보 처리방침 - 별자리 탐험</title>
+  <meta name="description" content="별자리 탐험 앱이 다루는 정보와 보내는 곳">
   <style>
-    :root {
-      --space-black: #03030F;
-      --cosmic-blue: #0A0E29;
-      --cosmic-slate: #121B45;
-      --cosmic-cyan: #5CFFFD;
-      --star-white: #FFFFFF;
-      --text-secondary: #B0B7D6;
-      --glass-bg: rgba(10, 14, 41, 0.65);
-      --glass-border: rgba(92, 255, 253, 0.15);
-    }
-
-    body {
-      font-family: 'Outfit', 'Noto Sans KR', sans-serif;
-      background-color: var(--space-black);
-      color: var(--star-white);
-      line-height: 1.8;
-      padding: 60px 20px;
-    }
-
-    .container {
-      max-width: 800px;
-      margin: 0 auto;
-      background: var(--glass-bg);
-      border: 1px solid var(--glass-border);
-      border-radius: 20px;
-      padding: 40px;
-      box-shadow: 0 8px 32px 0 rgba(3, 3, 15, 0.37);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-    }
-
-    .header-logo {
-      font-size: 2rem;
-      font-weight: 800;
-      text-align: center;
-      margin-bottom: 30px;
-      background: linear-gradient(135deg, var(--cosmic-cyan), #7F5CFF);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    h1 {
-      font-size: 1.8rem;
-      font-weight: 800;
-      margin-bottom: 20px;
-      border-bottom: 2px solid var(--glass-border);
-      padding-bottom: 10px;
-    }
-
-    h2 {
-      font-size: 1.3rem;
-      font-weight: 700;
-      color: var(--cosmic-cyan);
-      margin-top: 30px;
-      margin-bottom: 12px;
-    }
-
-    p, li {
-      color: var(--text-secondary);
-      font-size: 0.95rem;
-      margin-bottom: 10px;
-    }
-
-    ul {
-      margin-left: 24px;
-      margin-bottom: 20px;
-    }
-
-    .lang-btn {
-      display: inline-block;
-      background: var(--cosmic-slate);
-      color: var(--star-white);
-      border: 1px solid var(--glass-border);
-      padding: 8px 16px;
-      border-radius: 20px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-      margin-bottom: 20px;
-      text-align: center;
-    }
-
-    .lang-btn:hover {
-      border-color: var(--cosmic-cyan);
-    }
-
-    .footer {
-      text-align: center;
-      margin-top: 40px;
-      font-size: 0.8rem;
-      color: rgba(255,255,255,0.3);
-    }
+    @font-face { font-family: Hahmlet; src: url(font/hahmlet.woff2); font-display: swap; }
+    @font-face { font-family: Pretendard; src: url(font/sans.woff2); font-display: swap; }
+    :root { --night: #070b18; --star: #f3efe4; --quiet: #b4bcd2; --faint: #6f7a98; --gold: #f6d489; }
+    * { box-sizing: border-box; margin: 0; }
+    body { background: var(--night); color: var(--quiet); font: 17px/1.8 "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; padding: 64px 24px 96px; }
+    main { max-width: 680px; margin: 0 auto; }
+    h1 { color: var(--star); font: 400 34px/1.35 "Hahmlet", "Noto Serif KR", serif; margin-bottom: 12px; }
+    h2 { color: var(--gold); font: 400 21px/1.5 "Hahmlet", "Noto Serif KR", serif; margin: 44px 0 10px; }
+    p + p { margin-top: 12px; }
+    ul { padding-left: 1.1em; } li { margin-top: 8px; } strong { color: var(--star); font-weight: 500; }
+    a { color: var(--gold); } hr { border: 0; height: 1px; background: #c9d3f033; margin: 72px 0; }
   </style>
 </head>
 <body>
+<main>
+  <h1>개인정보 처리방침</h1>
+  <p>'별자리 탐험'이 어떤 정보를 다루고 어디로 보내는지 설명합니다. 2027년 1월 1일에 앱 버전 2.0.0에 맞춰 고쳤습니다. <a href="#en">English</a></p>
 
-  <div class="container">
-    <div class="header-logo">🌌 Stargaze Explorer</div>
-    
-    <button class="lang-btn" onclick="toggleLanguage()">English Policy</button>
+  <h2>요약</h2>
+  <ul>
+    <li>계정, 로그인, 개발자 서버가 없습니다. 개발자는 사용자의 데이터를 받지 않습니다.</li>
+    <li>관측 일기, 사진, 명소 후기, 설정은 기기의 앱 저장 공간에만 저장됩니다.</li>
+    <li>구름 예보를 받을 때 보고 있는 곳의 좌표를 소수 둘째 자리(약 1km)로 반올림해 날씨 서비스 Open-Meteo로 보냅니다.</li>
+    <li>광고 SDK와 사용 분석 SDK를 넣지 않았습니다.</li>
+  </ul>
 
-    <!-- KOREAN POLICY -->
-    <div id="policy-ko">
-      <h1>개인정보 처리방침</h1>
-      <p>'별자리 탐험 (Stargaze Explorer)'(이하 '앱')이 어떤 정보를 다루고 어디로 보내는지 설명합니다. 최종 수정일: 2026년 12월 26일 (앱 버전 1.3 기준)</p>
+  <h2>권한과 쓰임</h2>
+  <ul>
+    <li><strong>대략적인 위치</strong>: 그곳에서 보이는 하늘을 그리고 구름 예보를 받는 데 씁니다. 정확한 위치 권한은 요청하지 않습니다. 사용자가 '내 위치로 맞추기'를 누를 때 권한을 묻고, 그 뒤로는 앱을 열 때 새로 읽습니다. 앱을 쓰지 않는 동안에는 위치를 읽지 않습니다. 허락하지 않아도 도시나 관측 명소를 골라 모든 기능을 쓸 수 있습니다.</li>
+    <li><strong>알림</strong>: 사용자가 켠 맑은 밤 알림과 유성우 알림을 보여 주는 데 씁니다. 알림을 켤 때 권한을 묻습니다.</li>
+    <li><strong>방향 센서</strong>: '하늘로 들기'를 켠 동안 기기가 향한 방향을 읽어 하늘을 맞춥니다. 값은 저장하거나 보내지 않습니다.</li>
+    <li><strong>사진</strong>: 카메라 권한과 사진 보관함 권한을 쓰지 않습니다. 사진은 기기의 카메라 앱으로 찍거나 시스템 사진 선택 도구로 고른 한 장만 앱 저장 공간에 복사합니다.</li>
+  </ul>
 
-      <h2>1. 요약</h2>
-      <ul>
-        <li>계정, 로그인, 개발자 서버가 없습니다. 개발자는 사용자의 데이터를 받지 않습니다.</li>
-        <li>관측 일기, 사진, 명소 후기, 프로필, 알림 설정은 기기의 앱 저장 공간에만 저장됩니다.</li>
-        <li>날씨를 불러올 때 대략적인 위치(소수 둘째 자리로 반올림한 좌표, 약 1km 단위)가 날씨 서비스 Open-Meteo로 전송됩니다.</li>
-        <li>광고 SDK와 사용 분석 SDK를 넣지 않았습니다.</li>
-      </ul>
+  <h2>기기 밖으로 나가는 정보</h2>
+  <ul>
+    <li><strong>Open-Meteo (api.open-meteo.com)</strong>: 구름과 기온 예보를 받기 위해 반올림한 좌표를 HTTPS로 보냅니다. 요청할 때 기기의 IP 주소가 Open-Meteo에 보입니다. 명소 화면을 열면 앱에 담긴 명소들의 좌표로도 같은 요청을 보냅니다. 맑은 밤 알림을 켜면 앱을 열지 않아도 하루 한 번 정한 시각 무렵에 저장해 둔 좌표로 요청을 보냅니다. 이때 위치를 새로 읽지는 않습니다.</li>
+    <li><strong>Google Play 서비스의 위치 기능과 기기의 주소 찾기 기능</strong>: 대략적인 위치를 얻고 좌표를 지명으로 바꿀 때 씁니다. 이 과정에서 좌표가 위치 서비스 제공자(대부분 Google)에 전달될 수 있습니다.</li>
+    <li>일기 내용, 사진, 후기, 이름은 어디로도 보내지 않습니다.</li>
+  </ul>
 
-      <h2>2. 권한과 쓰임</h2>
-      <ul>
-        <li><strong>위치 (정확한 위치 또는 대략적인 위치)</strong>: 현재 위치의 날씨와 지명을 보여 주는 데 씁니다. 위치는 앱을 열어 둔 동안에만 가져오며, 백그라운드에서 위치를 추적하지 않습니다. 권한을 거부해도 앱에 담긴 관측 명소를 골라 날씨를 볼 수 있습니다.</li>
-        <li><strong>카메라</strong>: (1) 별자리 그림 화면의 배경으로 카메라 화면을 보여 줄 때, (2) 관측 일기에 넣을 사진을 찍을 때 씁니다. 배경용 카메라 화면은 저장하거나 전송하지 않습니다. 찍은 사진은 기기의 앱 저장 공간에 저장됩니다.</li>
-        <li><strong>알림</strong>: 사용자가 켠 '맑은 밤 알림'과 '유성우 알림'을 표시하는 데 씁니다. 알림을 켤 때 권한을 요청합니다.</li>
-        <li><strong>사진 고르기</strong>: 시스템 사진 선택 도구로 사용자가 고른 사진 한 장만 앱 저장 공간으로 복사합니다. 사진 보관함 전체에 접근하는 권한은 쓰지 않습니다.</li>
-      </ul>
+  <h2>기기에 저장되는 정보</h2>
+  <ul>
+    <li>관측 일기: 별자리, 본 때와 곳, 메모, 별점, 하늘 상태, 사진, 그날 하늘을 다시 그리기 위한 반올림한 좌표</li>
+    <li>명소 후기, 기록에 남길 이름, 알림과 화면 설정, 마지막으로 고른 곳의 이름과 좌표</li>
+  </ul>
+  <p>이 데이터는 Android가 앱마다 나누어 둔 저장 공간에 있으며 앱이 따로 암호화하지는 않습니다. Google 클라우드 백업에서는 제외했습니다. 새 기기로 바꾸면서 기기끼리 직접 옮기는 경우에는 Android 설정에 따라 함께 옮겨질 수 있습니다.</p>
 
-      <h2>3. 외부로 전송되는 정보</h2>
-      <ul>
-        <li><strong>Open-Meteo (api.open-meteo.com)</strong>: 구름량·기온·습도를 받기 위해 반올림한 위도·경도를 HTTPS로 보냅니다. 요청 과정에서 기기의 IP 주소가 Open-Meteo에 노출됩니다. '맑은 밤 알림'을 켜면 앱을 열지 않아도 하루 한 번 정한 시각 무렵에, 마지막으로 본 위치(기기에 저장된 좌표)로 같은 요청을 보냅니다. 이때 위치를 새로 측정하지는 않습니다.</li>
-        <li><strong>Google Play 서비스 위치 기능과 기기의 지오코더</strong>: 현재 위치를 얻고 좌표를 지명으로 바꾸는 데 기기의 위치 서비스를 씁니다. 지명 변환 과정에서 좌표가 기기의 위치 서비스 제공자(대부분 Google)에 전달될 수 있습니다.</li>
-        <li>이 밖에 일기 내용, 사진, 후기, 닉네임은 어디로도 전송하지 않습니다. 생성형 AI 서비스도 호출하지 않습니다.</li>
-      </ul>
+  <h2>지우기</h2>
+  <p>일기와 후기는 앱에서 하나씩 지울 수 있고, 일기를 지우면 붙인 사진도 함께 지워집니다. Android 설정에서 앱 데이터를 지우거나 앱을 삭제하면 모두 지워집니다. 개발자가 가지고 있는 데이터가 없으므로 따로 삭제를 요청할 것은 없습니다.</p>
 
-      <h2>4. 기기에 저장되는 정보와 보관</h2>
-      <ul>
-        <li>관측 일기(별자리, 장소, 메모, 별점, 날짜)와 명소 후기: 앱 내부 데이터베이스</li>
-        <li>일기 사진: 앱 내부 저장 공간의 파일</li>
-        <li>닉네임, 프로필 아이콘, 알림 설정, 마지막으로 본 위치의 좌표와 지명: 앱 내부 설정 파일</li>
-      </ul>
-      <p>이 데이터는 Android가 앱마다 분리해 두는 저장 공간에 있으며, 앱이 따로 암호화하지는 않습니다. Google 클라우드 백업 대상에서 제외해 두었습니다. 기기를 바꾸면서 기기 간 직접 전송을 하는 경우에는 Android 설정에 따라 옮겨질 수 있습니다.</p>
+  <h2>문의</h2>
+  <p>EL Studio · pedaiah85@gmail.com</p>
+  <hr>
+  <h1 id="en">Privacy Policy</h1>
+  <p>What Stargaze Explorer handles and where it sends it. Updated 1 January 2027 for app version 2.0.0.</p>
 
-      <h2>5. 삭제</h2>
-      <p>일기는 앱에서 한 건씩 삭제할 수 있고, 삭제하면 첨부한 사진 파일도 함께 지워집니다. Android 설정에서 앱 데이터를 지우거나 앱을 삭제하면 기기에 저장된 모든 데이터가 지워집니다. 개발자가 보관하는 데이터가 없으므로 따로 삭제를 요청할 대상은 없습니다.</p>
+  <h2>Summary</h2>
+  <ul>
+    <li>There is no account, no sign-in and no developer server. The developer does not receive your data.</li>
+    <li>Journal entries, photos, notes on places and settings are stored only in the app's storage on your device.</li>
+    <li>To get the cloud forecast, the coordinates of the place you are viewing are rounded to two decimals (about 1 km) and sent to the weather service Open-Meteo.</li>
+    <li>The app contains no advertising SDK and no analytics SDK.</li>
+  </ul>
 
-      <h2>6. 문의</h2>
-      <p>pedaiah85@gmail.com</p>
-    </div>
+  <h2>Permissions</h2>
+  <ul>
+    <li><strong>Approximate location</strong>: used to draw the sky seen from where you are and to get its cloud forecast. Precise location is never requested. The app asks when you choose to use your own location, and afterwards reads it when the app is opened. It is never read while the app is not in use. Without it you can pick a city or a listed place and use every feature.</li>
+    <li><strong>Notifications</strong>: used for the clear-night and meteor shower reminders you switch on. Asked when you switch one on.</li>
+    <li><strong>Orientation sensors</strong>: read while you hold the device up to the sky, to match the picture to the direction it points. Values are not stored or sent.</li>
+    <li><strong>Photos</strong>: the app uses neither the camera permission nor the photo library permission. Only a photo you take with the device's camera app, or the single photo you pick in the system picker, is copied into the app's storage.</li>
+  </ul>
 
-    <!-- ENGLISH POLICY -->
-    <div id="policy-en" style="display: none;">
-      <h1>Privacy Policy</h1>
-      <p>This policy explains what 'Stargaze Explorer' (the "App") handles and where it sends it. Last updated: 26 December 2026 (app version 1.3).</p>
+  <h2>Information that leaves the device</h2>
+  <ul>
+    <li><strong>Open-Meteo (api.open-meteo.com)</strong>: rounded coordinates are sent over HTTPS to get cloud and temperature forecasts. Your IP address is visible to Open-Meteo. Opening the list of places sends the same request for the places built into the app. With the clear-night reminder on, the same request is made about once a day around the hour you chose, even when the app is closed, using the stored coordinates. The location is not read again for this.</li>
+    <li><strong>Google Play services location and the device geocoder</strong>: used to obtain the approximate location and turn coordinates into a place name. Coordinates may reach the provider of that service, usually Google.</li>
+    <li>Your journal text, photos, notes and name are not sent anywhere.</li>
+  </ul>
 
-      <h2>1. Summary</h2>
-      <ul>
-        <li>There is no account, no sign-in and no developer server. The developer does not receive your data.</li>
-        <li>Journal entries, photos, notes on stargazing spots, your profile and reminder settings are stored only in the App's storage on your device.</li>
-        <li>To load the weather, an approximate location (coordinates rounded to two decimals, about 1 km) is sent to the weather service Open-Meteo.</li>
-        <li>The App contains no advertising SDK and no analytics SDK.</li>
-      </ul>
+  <h2>Information stored on the device</h2>
+  <ul>
+    <li>Journal: constellation, time and place, notes, rating, sky condition, photo, and rounded coordinates used to draw that night's sky again</li>
+    <li>Notes on places, the name used in entries, reminder and display settings, and the name and coordinates of the last place chosen</li>
+  </ul>
+  <p>This data sits in the storage Android keeps separate for each app. The app does not add its own encryption. It is excluded from Google cloud backup. A direct device-to-device transfer may still copy it, depending on your Android settings.</p>
 
-      <h2>2. Permissions</h2>
-      <ul>
-        <li><strong>Location (precise or approximate)</strong>: used to show the weather and place name for where you are. Location is read only while the App is open; there is no background location tracking. If you decline, you can still pick one of the built-in spots.</li>
-        <li><strong>Camera</strong>: used (1) to show the camera picture behind the constellation chart and (2) to take a photo for a journal entry. The backdrop picture is not saved or transmitted. Photos you take are saved in the App's storage on the device.</li>
-        <li><strong>Notifications</strong>: used to show the clear-night reminder and meteor shower reminders that you switch on. The permission is requested when you switch one on.</li>
-        <li><strong>Picking a photo</strong>: the system photo picker hands the App only the single photo you choose, which is copied into the App's storage. The App does not request access to your photo library.</li>
-      </ul>
+  <h2>Deletion</h2>
+  <p>Entries and notes can be deleted one by one in the app; deleting an entry also deletes its photo. Clearing the app's data or uninstalling the app removes everything. The developer holds no data, so there is nothing further to request.</p>
 
-      <h2>3. Information sent off the device</h2>
-      <ul>
-        <li><strong>Open-Meteo (api.open-meteo.com)</strong>: rounded latitude and longitude are sent over HTTPS to get cloud cover, temperature and humidity. Your IP address is visible to Open-Meteo as part of the request. If you switch on the clear-night reminder, the same request is made about once a day around the hour you chose, even when the App is closed, using the last location shown in the App (stored on the device). The location is not measured again for this.</li>
-        <li><strong>Google Play services location and the device geocoder</strong>: the device's location service is used to obtain your position and to turn coordinates into a place name. Coordinates may be passed to the provider of that service (usually Google) for the place-name lookup.</li>
-        <li>Nothing else is transmitted: not your journal text, photos, notes or nickname. The App does not call any generative AI service.</li>
-      </ul>
-
-      <h2>4. Information stored on the device</h2>
-      <ul>
-        <li>Journal entries (constellation, place, notes, rating, date) and spot notes: the App's internal database</li>
-        <li>Journal photos: files in the App's internal storage</li>
-        <li>Nickname, profile icon, reminder settings, and the coordinates and name of the last location shown: the App's internal settings file</li>
-      </ul>
-      <p>This data sits in the per-app storage area that Android keeps separate for each app. The App does not add its own encryption. It is excluded from Google cloud backup. A direct device-to-device transfer when you set up a new phone may still copy it, depending on your Android settings.</p>
-
-      <h2>5. Deletion</h2>
-      <p>Journal entries can be deleted one by one in the App, which also deletes the attached photo file. Clearing the App's data in Android settings or uninstalling the App removes everything stored on the device. Because the developer holds no data, there is nothing further to request deletion of.</p>
-
-      <h2>6. Contact</h2>
-      <p>pedaiah85@gmail.com</p>
-    </div>
-
-    <div class="footer">
-      © 2026 Sitdory (jeiel85). Developed in compliance with Google Play Store closed testing rules.
-    </div>
-  </div>
-
-  <script>
-    let isKo = true;
-    function toggleLanguage() {
-      isKo = !isKo;
-      document.getElementById('policy-ko').style.display = isKo ? 'block' : 'none';
-      document.getElementById('policy-en').style.display = isKo ? 'none' : 'block';
-      document.querySelector('.lang-btn').textContent = isKo ? 'English Policy' : '한국어 방침';
-    }
-  </script>
+  <h2>Contact</h2>
+  <p>EL Studio · pedaiah85@gmail.com</p>
+</main>
 </body>
 </html>

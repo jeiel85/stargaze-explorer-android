@@ -1,0 +1,18 @@
+<ko-KR>
+앱을 처음부터 다시 만들었습니다.
+• 휴대전화를 하늘로 들면 그 방향의 별과 별자리가 제자리에 보입니다. 손으로 끌어서 볼 수도 있습니다.
+• 여든여덟 별자리와 6.5등급까지의 별, 행성, 달을 실제 위치로 그립니다.
+• 오늘 밤 별이 보이는 시각, 시간별 구름, 보이는 행성을 한눈에 봅니다.
+• 일기에서 그날 그 시각의 하늘을 다시 볼 수 있습니다. 예전 일기와 사진, 후기는 그대로 이어집니다.
+• 관측 명소의 잘못된 위치를 바로잡고 네 곳을 더했습니다.
+• 정확한 위치 권한과 카메라 권한을 없앴습니다.
+</ko-KR>
+<en-US>
+Rebuilt from the ground up.
+• Hold your phone to the sky and its stars and constellations appear in place, or drag by hand.
+• All 88 constellations, stars to magnitude 6.5, planets and the Moon at their real positions.
+• Tonight's starry hours, hourly cloud and visible planets at a glance.
+• Open the sky of any journal entry again. Your old entries, photos and notes carry over.
+• Corrected the locations of the dark places and added four.
+• Precise location and camera permissions are gone.
+</en-US>

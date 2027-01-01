@@ -11,6 +11,7 @@ import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import io.stargaze.explorer.MainActivity
+import io.stargaze.explorer.R
 
 object StargazeNotifier {
 
@@ -47,7 +48,7 @@ object StargazeNotifier {
         )
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.star_big_on)
+            .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(title)
             .setContentText(message)
             .setStyle(NotificationCompat.BigTextStyle().bigText(message))
@@ -66,6 +67,5 @@ object StargazeNotifier {
     }
 
     const val ID_NIGHT_ALERT = 1001
-    const val ID_CONDITIONS_NOW = 1002
     fun eventNotificationId(key: String): Int = 2000 + (key.hashCode() and 0x7FFF)
 }
